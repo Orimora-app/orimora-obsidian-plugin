@@ -20,7 +20,7 @@
     "builtin-modules": "^3.3.0",
     "dotenv": "^17.3.1",
     "esbuild": "^0.28.1",
-    "jest": "^30.3.0",
+    "jest": "^30.4.2",
     "obsidian": "latest",
     "prettier": "^3.4.2",
     "ts-jest": "^29.4.6",
