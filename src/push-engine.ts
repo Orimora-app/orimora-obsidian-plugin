@@ -1,0 +1,106 @@
+import { App, Notice, TFile, TFolder } from 'obsidian';
+import { OrimoraClient } from './orimora-client';
+import { OrimoraSettings } from './settings';
+import { syncDocument, syncFolder } from './sync';
+import type { SyncOptions } from './sync';
+import { createObsidianSyncEnv, buildWikiLinkResolver } from './adapters/obsidian';
+import { resolveConflict, resolveFolderConflictStrategy } from './plugin-ui/conflict-modal';
+import { SyncLogNotice } from './plugin-ui/sync-log-notice';
+import { getErrorMessage } from './utils/errors';
+import { logger } from './utils/logger';
+
+export class PushEngine {
+  private app: App;
+  private client: OrimoraClient;
+  private settings: OrimoraSettings;
+
+  constructor(app: App, client: OrimoraClient, settings: OrimoraSettings) {
+    this.app = app;
+    this.client = client;
+    this.settings = settings;
+  }
+
+  private buildOptions(
+    collectionId: string,
+    folderConflictStrategy: 'overwrite' | 'duplicate'
+  ): SyncOptions {
+    return {
+      orimoraUrl: this.settings.orimoraUrl,
+      apiKey: this.settings.apiKey,
+      collectionId,
+      removeToc: this.settings.removeToc,
+      indexAsFolder: true,
+      folderConflictStrategy,
+      metadataBlock: this.settings.includeMetadataBlock,
+    };
+  }
+
+  async pushFile(file: TFile, collectionId?: string): Promise<void> {
+    if (!this.validateConfig()) return;
+
+    const targetCollection = collectionId ?? this.settings.targetCollectionId;
+    const notice = new Notice(`Pushing "${file.basename}"…`, 0);
+
+    try {
+      const options = this.buildOptions(targetCollection, 'overwrite');
+      const env = createObsidianSyncEnv({
+        app: this.app,
+        api: this.client,
+        getWikiResolverForSingleFile: () => buildWikiLinkResolver(this.app),
+        resolveConflict: (title) => resolveConflict(this.app, title),
+        onProgress: (msg) => {
+          notice.setMessage(msg);
+        },
+      });
+
+      const fd = { path: file.path, basename: file.basename, _file: file };
+      const result = await syncDocument(options, env, fd);
+
+      notice.hide();
+      if (result) {
+        new Notice(`✓ "${file.basename}" pushed`, 5000);
+      }
+    } catch (e) {
+      notice.hide();
+      new Notice(`✗ Push failed: ${getErrorMessage(e)}`, 8000);
+      logger.error('pushFile error', e);
+    }
+  }
+
+  async pushFolder(folder: TFolder, collectionId?: string): Promise<void> {
+    if (!this.validateConfig()) return;
+
+    const targetCollection = collectionId ?? this.settings.targetCollectionId;
+    const folderStrategy = await resolveFolderConflictStrategy(this.app);
+    if (folderStrategy === 'cancel') return;
+
+    const log = new SyncLogNotice(`Pushing ${folder.name}…`);
+
+    const options = this.buildOptions(targetCollection, folderStrategy);
+    const env = createObsidianSyncEnv({
+      app: this.app,
+      api: this.client,
+      onProgress: (msg) => log.appendLine(msg),
+    });
+
+    try {
+      const result = await syncFolder(options, env, folder.path);
+      const ok = result.failed === 0;
+      const summary = ok
+        ? `✓ ${result.success} file(s) successfully pushed`
+        : `✓ ${result.success} pushed, ✗ ${result.failed} failed`;
+      log.finish(summary, ok);
+    } catch (e) {
+      log.finish(`✗ Push failed: ${getErrorMessage(e)}`, false);
+      logger.error('pushFolder error', e);
+    }
+  }
+
+  private validateConfig(): boolean {
+    if (!this.settings.orimoraUrl || !this.settings.apiKey) {
+      new Notice('Orimora: Configure URL and API key in settings.');
+      return false;
+    }
+    return true;
+  }
+}

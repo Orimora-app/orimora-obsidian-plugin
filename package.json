@@ -1,0 +1,35 @@
+{
+  "name": "obsidian-orimora",
+  "version": "1.8.0",
+  "description": "Obsidian plugin for Orimora (REST /api/v1, Bearer kb_…). Monorepo package.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "jest",
+    "sync": "tsx run.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "keywords": [],
+  "author": "Orimora",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.19.41",
+    "builtin-modules": "^3.3.0",
+    "dotenv": "^17.3.1",
+    "esbuild": "^0.28.1",
+    "jest": "^30.3.0",
+    "obsidian": "latest",
+    "prettier": "^3.4.2",
+    "ts-jest": "^29.4.6",
+    "tslib": "^2.4.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "zod": "^3.23.8"
+  }
+}
