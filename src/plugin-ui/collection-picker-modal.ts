@@ -1,5 +1,6 @@
 import { App, Modal, Setting } from 'obsidian';
 import type { Collection } from '../orimora-client';
+import { t } from '../i18n';
 
 export function pickCollection(
   app: App,
@@ -32,11 +33,11 @@ class CollectionPickerModal extends Modal {
     const { contentEl } = this;
     contentEl.empty();
 
-    this.titleEl.setText('Select target collection');
+    this.titleEl.setText(t('picker.title'));
 
     new Setting(contentEl)
-      .setName('Collection')
-      .setDesc('Where should the document be pushed to?')
+      .setName(t('picker.collection.name'))
+      .setDesc(t('picker.collection.desc'))
       .addDropdown((dropdown) => {
         for (const col of this.collections) {
           dropdown.addOption(col.id ?? '', col.name ?? '');
@@ -50,7 +51,7 @@ class CollectionPickerModal extends Modal {
     new Setting(contentEl)
       .addButton((btn) =>
         btn
-          .setButtonText('Push')
+          .setButtonText(t('btn.push'))
           .setCta()
           .onClick(() => {
             this.resolve(this.selectedId);
@@ -58,7 +59,7 @@ class CollectionPickerModal extends Modal {
           })
       )
       .addButton((btn) =>
-        btn.setButtonText('Cancel').onClick(() => {
+        btn.setButtonText(t('btn.cancel')).onClick(() => {
           this.resolve(null);
           this.close();
         })

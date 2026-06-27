@@ -3,6 +3,7 @@ import type OrimoraPlugin from './main';
 import type { Collection } from '../orimora-client';
 import { getSecretStore, describeApiKeyStorage } from '../settings';
 import { httpWarningFor } from '../utils/url-validation';
+import { t } from '../i18n';
 
 export class OrimoraSettingTab extends PluginSettingTab {
   plugin: OrimoraPlugin;
@@ -29,11 +30,11 @@ export class OrimoraSettingTab extends PluginSettingTab {
     securityNotice.createEl('strong', {
       text: secure
         ? storage.mode === 'native'
-          ? 'API key in secret storage: '
-          : 'API key is encrypted: '
-        : 'Security notice: ',
+          ? t('sec.label.native')
+          : t('sec.label.encrypted')
+        : t('sec.label.notice'),
     });
-    securityNotice.appendText(storage.message);
+    securityNotice.appendText(t(`sec.msg.${storage.mode}`));
 
     const httpWarningEl = containerEl.createEl('div');
     httpWarningEl.style.cssText =
@@ -43,8 +44,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
       const message = httpWarningFor(url);
       if (message) {
         httpWarningEl.empty();
-        httpWarningEl.createEl('strong', { text: 'Insecure connection: ' });
-        httpWarningEl.appendText(message);
+        httpWarningEl.createEl('strong', { text: t('sec.label.insecure') });
+        httpWarningEl.appendText(t('warn.http'));
         httpWarningEl.style.display = '';
       } else {
         httpWarningEl.style.display = 'none';
@@ -53,10 +54,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
     updateHttpWarning(this.plugin.settings.orimoraUrl);
 
     new Setting(containerEl)
-      .setName('Orimora URL')
-      .setDesc(
-        'Origin of your Orimora deployment (same as in the browser), e.g. https://wiki.example.com'
-      )
+      .setName(t('settings.url.name'))
+      .setDesc(t('settings.url.desc'))
       .addText((text) =>
         text
           .setPlaceholder('https://wiki.example.com')
@@ -74,8 +73,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName('API key')
-      .setDesc('Orimora API key (Settings → Developers); prefix kb_')
+      .setName(t('settings.apiKey.name'))
+      .setDesc(t('settings.apiKey.desc'))
       .addText((text) => {
         text
           .setPlaceholder('kb_…')
@@ -88,33 +87,33 @@ export class OrimoraSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName('Test connection')
-      .setDesc('Verify API key and load collections')
+      .setName(t('settings.test.name'))
+      .setDesc(t('settings.test.desc'))
       .addButton((btn) =>
         btn
-          .setButtonText('Connect')
+          .setButtonText(t('btn.connect'))
           .setCta()
           .onClick(async () => {
-            btn.setButtonText('Checking…');
+            btn.setButtonText(t('btn.checking'));
             btn.setDisabled(true);
             const ok = await this.plugin.client.validateAuth();
             btn.setDisabled(false);
             if (ok) {
-              btn.setButtonText('✓ Connected');
+              btn.setButtonText(t('btn.connected'));
               await this.loadCollections();
             } else {
-              btn.setButtonText('✗ Failed');
-              new Notice('Connection failed. Check URL and API key.');
+              btn.setButtonText(t('btn.failed'));
+              new Notice(t('notice.connectionFailed'));
             }
           })
       );
 
     new Setting(containerEl)
-      .setName('Default Collection')
-      .setDesc('Documents will be pushed to this collection by default')
+      .setName(t('settings.defaultCollection.name'))
+      .setDesc(t('settings.defaultCollection.desc'))
       .addDropdown((dropdown) => {
         this.collectionDropdown = dropdown;
-        dropdown.addOption('', '— Connect first —');
+        dropdown.addOption('', t('dropdown.connectFirst'));
         if (this.plugin.settings.targetCollectionId) {
           dropdown.addOption(
             this.plugin.settings.targetCollectionId,
@@ -133,8 +132,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName('Remove table of contents')
-      .setDesc('Strip TOC blocks (lists of [[#section]] links) before pushing')
+      .setName(t('settings.removeToc.name'))
+      .setDesc(t('settings.removeToc.desc'))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.removeToc).onChange(async (value) => {
           this.plugin.settings.removeToc = value;
@@ -143,10 +142,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName('Sync frontmatter as a metadata block')
-      .setDesc(
-        'Project non-tag frontmatter into a "## Metadaten" table (with verweise as links) at the top of the document on push, and strip it again on pull. When off, frontmatter is dropped on push.'
-      )
+      .setName(t('settings.metadataBlock.name'))
+      .setDesc(t('settings.metadataBlock.desc'))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.includeMetadataBlock).onChange(async (value) => {
           this.plugin.settings.includeMetadataBlock = value;
@@ -155,15 +152,15 @@ export class OrimoraSettingTab extends PluginSettingTab {
       );
 
     // ── Pull ─────────────────────────────────────────────────────────────────
-    containerEl.createEl('h3', { text: 'Pull from Orimora' });
+    containerEl.createEl('h3', { text: t('settings.pullSection.title') });
     containerEl.createEl('p', {
-      text: 'Two pull modes are available. Incremental pull fetches only documents changed since the last sync — ideal for daily use. Full ZIP snapshot downloads the entire collection and overwrites all local files — useful for first-time setup or after bulk changes.',
+      text: t('settings.pullSection.desc'),
       cls: 'setting-item-description',
     });
 
     new Setting(containerEl)
-      .setName('Pull folder')
-      .setDesc('Vault-relative folder path where pulled documents are stored (created if missing)')
+      .setName(t('settings.pullFolder.name'))
+      .setDesc(t('settings.pullFolder.desc'))
       .addText((text) =>
         text
           .setPlaceholder('Orimora')
@@ -175,17 +172,17 @@ export class OrimoraSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName('Pull collection')
-      .setDesc('Collection to pull from. Defaults to the Push default collection if left empty.')
+      .setName(t('settings.pullCollection.name'))
+      .setDesc(t('settings.pullCollection.desc'))
       .addDropdown((dropdown) => {
         this.pullCollectionDropdown = dropdown;
-        dropdown.addOption('', '— same as Push collection —');
+        dropdown.addOption('', t('dropdown.sameAsPush'));
         // Populate from cache if already loaded, otherwise show saved ID as fallback
         if (!this.populateCollectionDropdown(dropdown, this.plugin.settings.pullCollectionId)) {
           if (this.plugin.settings.pullCollectionId) {
             dropdown.addOption(
               this.plugin.settings.pullCollectionId,
-              `ID: ${this.plugin.settings.pullCollectionId.slice(0, 8)}… (connect to load names)`
+              t('dropdown.idFallback', { id: this.plugin.settings.pullCollectionId.slice(0, 8) })
             );
           }
         }
@@ -197,33 +194,31 @@ export class OrimoraSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName('Incremental pull (recommended)')
-      .setDesc(
-        'Fetch only documents changed since the last sync. Falls back to full ZIP on first run.'
-      )
+      .setName(t('settings.incremental.name'))
+      .setDesc(t('settings.incremental.desc'))
       .addButton((btn) =>
         btn
-          .setButtonText('Pull changes')
+          .setButtonText(t('btn.pullChanges'))
           .setCta()
           .onClick(async () => {
             btn.setDisabled(true);
-            btn.setButtonText('Pulling…');
+            btn.setButtonText(t('btn.pulling'));
             await this.plugin.pullCollection('selective');
             btn.setDisabled(false);
-            btn.setButtonText('Pull changes');
+            btn.setButtonText(t('btn.pullChanges'));
           })
       );
 
     new Setting(containerEl)
-      .setName('Full ZIP snapshot')
-      .setDesc('Download the complete collection and overwrite all local files.')
+      .setName(t('settings.fullZip.name'))
+      .setDesc(t('settings.fullZip.desc'))
       .addButton((btn) =>
-        btn.setButtonText('Full pull').onClick(async () => {
+        btn.setButtonText(t('btn.fullPull')).onClick(async () => {
           btn.setDisabled(true);
-          btn.setButtonText('Pulling…');
+          btn.setButtonText(t('btn.pulling'));
           await this.plugin.pullCollection('zip');
           btn.setDisabled(false);
-          btn.setButtonText('Full pull');
+          btn.setButtonText(t('btn.fullPull'));
         })
       );
   }
@@ -254,7 +249,7 @@ export class OrimoraSettingTab extends PluginSettingTab {
     const collections = this.plugin.cachedCollections;
 
     if (collections.length === 0) {
-      new Notice('Could not load collections.');
+      new Notice(t('notice.couldNotLoadCollections'));
       return;
     }
 
@@ -280,6 +275,6 @@ export class OrimoraSettingTab extends PluginSettingTab {
       );
     }
 
-    new Notice(`${collections.length} collection(s) loaded.`);
+    new Notice(t('notice.collectionsLoaded', { count: collections.length }));
   }
 }

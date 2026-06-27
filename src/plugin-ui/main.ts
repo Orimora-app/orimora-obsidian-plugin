@@ -15,6 +15,7 @@ import { pickCollection } from './collection-picker-modal';
 import { pickPullJobs } from './pull-picker-modal';
 import { driftStateForFile, type DriftState } from '../sync/drift';
 import { logger } from '../utils/logger';
+import { t } from '../i18n';
 
 export default class OrimoraPlugin extends Plugin {
   settings: OrimoraSettings = DEFAULT_SETTINGS;
@@ -36,7 +37,7 @@ export default class OrimoraPlugin extends Plugin {
 
     this.addCommand({
       id: 'orimora-push-active-file',
-      name: 'Push active file to Orimora',
+      name: t('cmd.pushActiveFile'),
       checkCallback: (checking: boolean) => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== 'md') return false;
@@ -49,7 +50,7 @@ export default class OrimoraPlugin extends Plugin {
 
     this.addCommand({
       id: 'orimora-push-folder',
-      name: 'Push folder to Orimora',
+      name: t('cmd.pushFolder'),
       callback: () => {
         const file = this.app.workspace.getActiveFile();
         if (!file) return;
@@ -62,35 +63,31 @@ export default class OrimoraPlugin extends Plugin {
 
     this.addCommand({
       id: 'orimora-pull-collection',
-      name: 'Pull collection from Orimora (ZIP snapshot)',
+      name: t('cmd.pullZip'),
       callback: () => void this.pullCollection('zip'),
     });
 
     this.addCommand({
       id: 'orimora-pull-selective',
-      name: 'Pull changed documents from Orimora (incremental)',
+      name: t('cmd.pullSelective'),
       callback: () => void this.pullCollection('selective'),
     });
 
     this.addCommand({
       id: 'orimora-pull-with-picker',
-      name: 'Pull from Orimora (select folders…)',
+      name: t('cmd.pullPicker'),
       callback: () => void this.pullWithPicker(),
     });
 
     // Ribbon: opens folder picker; uses incremental pull per collection
-    this.addRibbonIcon(
-      'download',
-      'Pull from Orimora (select folders…)',
-      () => void this.pullWithPicker()
-    );
+    this.addRibbonIcon('download', t('cmd.pullPicker'), () => void this.pullWithPicker());
 
     this.registerEvent(
       this.app.workspace.on('file-menu', (menu: Menu, abstractFile) => {
         if (abstractFile instanceof TFile && abstractFile.extension === 'md') {
           menu.addItem((item) => {
             item
-              .setTitle('Push to Orimora')
+              .setTitle(t('menu.pushFile'))
               .setIcon('upload')
               .onClick(() => void this.pushFileWithPicker(abstractFile));
           });
@@ -99,7 +96,7 @@ export default class OrimoraPlugin extends Plugin {
         if (abstractFile instanceof TFolder) {
           menu.addItem((item) => {
             item
-              .setTitle('Push folder to Orimora')
+              .setTitle(t('menu.pushFolder'))
               .setIcon('folder-up')
               .onClick(() => void this.pushFolderWithPicker(abstractFile));
           });
@@ -117,7 +114,7 @@ export default class OrimoraPlugin extends Plugin {
 
     this.addCommand({
       id: 'orimora-check-sync-state',
-      name: 'Check Orimora sync state of active note',
+      name: t('cmd.checkSyncState'),
       callback: () => this.scheduleDriftCheck(0),
     });
 
@@ -156,16 +153,16 @@ export default class OrimoraPlugin extends Plugin {
     if (!el) return;
     const map: Record<string, { text: string; title: string; show: boolean }> = {
       'not-linked': { text: '', title: '', show: false },
-      checking: { text: 'Orimora: …', title: 'Checking Orimora sync state…', show: true },
-      'in-sync': { text: 'Orimora ✓', title: 'Up to date with Orimora', show: true },
+      checking: { text: t('drift.checking.text'), title: t('drift.checking.title'), show: true },
+      'in-sync': { text: t('drift.inSync.text'), title: t('drift.inSync.title'), show: true },
       behind: {
-        text: 'Orimora ↓ newer',
-        title: 'A newer version exists on Orimora — click to pull changes',
+        text: t('drift.behind.text'),
+        title: t('drift.behind.title'),
         show: true,
       },
       error: {
-        text: 'Orimora ?',
-        title: 'Could not check Orimora (offline, or document not found)',
+        text: t('drift.error.text'),
+        title: t('drift.error.title'),
         show: true,
       },
     };
@@ -198,7 +195,7 @@ export default class OrimoraPlugin extends Plugin {
     }
 
     if (this.cachedCollections.length === 0) {
-      new Notice('Orimora: No collections available. Check URL and API key.');
+      new Notice(t('notice.noCollectionsAvailable'));
       return null;
     }
 
@@ -216,23 +213,21 @@ export default class OrimoraPlugin extends Plugin {
     } = this.settings;
 
     if (!orimoraUrl || !apiKey) {
-      new Notice('Orimora: Set URL and API key in Settings first.');
+      new Notice(t('notice.setUrlKeyFirst'));
       return;
     }
 
     const collectionId = pullCollectionId || targetCollectionId;
     if (!collectionId) {
-      new Notice(
-        'Orimora: No collection configured for pull. Set it in Settings → Pull Collection.'
-      );
+      new Notice(t('notice.noPullCollection'));
       return;
     }
 
     const folder = pullFolder || 'Orimora';
     const collectionName = targetCollectionName ?? undefined;
-    const modeLabel = mode === 'zip' ? 'ZIP snapshot' : 'incremental';
+    const modeLabel = mode === 'zip' ? t('mode.zip') : t('mode.incremental');
 
-    const notice = new Notice(`Orimora: Starting ${modeLabel} pull…`, 0);
+    const notice = new Notice(t('pull.starting', { mode: modeLabel }), 0);
     const lines: string[] = [];
 
     const pullOpts = {
@@ -245,7 +240,7 @@ export default class OrimoraPlugin extends Plugin {
     };
     const onProgress = (msg: string) => {
       lines.push(msg);
-      notice.setMessage(`Orimora Pull (${modeLabel})\n${lines.slice(-4).join('\n')}`);
+      notice.setMessage(`${t('pull.heading', { mode: modeLabel })}\n${lines.slice(-4).join('\n')}`);
     };
 
     try {
@@ -260,7 +255,14 @@ export default class OrimoraPlugin extends Plugin {
 
       notice.hide();
 
-      const summary = `Orimora ${modeLabel} pull complete: ${result.written} written, ${result.skipped} skipped${result.errors.length ? `, ${result.errors.length} errors` : ''}.`;
+      const errors =
+        result.errors.length > 0 ? t('pull.errorsSuffix', { count: result.errors.length }) : '';
+      const summary = t('pull.complete', {
+        mode: modeLabel,
+        written: result.written,
+        skipped: result.skipped,
+        errors,
+      });
       new Notice(summary, 6000);
 
       if (result.errors.length > 0) {
@@ -269,7 +271,7 @@ export default class OrimoraPlugin extends Plugin {
     } catch (err) {
       notice.hide();
       const msg = err instanceof Error ? err.message : String(err);
-      new Notice(`Orimora ${modeLabel} pull failed: ${msg}`, 8000);
+      new Notice(t('pull.failed', { mode: modeLabel, msg }), 8000);
       logger.error('Pull failed', err);
     }
   }
@@ -279,26 +281,26 @@ export default class OrimoraPlugin extends Plugin {
     const { orimoraUrl, apiKey, pullFolder, targetCollectionName } = this.settings;
 
     if (!orimoraUrl || !apiKey) {
-      new Notice('Orimora: Set URL and API key in Settings first.');
+      new Notice(t('notice.setUrlKeyFirst'));
       return;
     }
 
     if (this.cachedCollections.length === 0) {
-      new Notice('Orimora: Loading collections…', 2000);
+      new Notice(t('notice.loadingCollections'), 2000);
       await this.refreshCollections();
     }
 
     if (this.cachedCollections.length === 0) {
-      new Notice('Orimora: No collections found. Check URL and API key.');
+      new Notice(t('notice.noCollectionsFound'));
       return;
     }
 
     const jobs = await pickPullJobs(this.app, this.cachedCollections, pullFolder || 'Orimora');
     if (!jobs || jobs.length === 0) return;
 
-    const modeLabel = 'incremental';
+    const modeLabel = t('mode.incremental');
     const notice = new Notice(
-      `Orimora: Starting ${modeLabel} pull for ${jobs.length} collection(s)…`,
+      t('pull.startingMulti', { mode: modeLabel, count: jobs.length }),
       0
     );
     const allLines: string[] = [];
@@ -316,7 +318,9 @@ export default class OrimoraPlugin extends Plugin {
 
       const onProgress = (msg: string) => {
         allLines.push(msg);
-        notice.setMessage(`Orimora Pull (${modeLabel})\n${allLines.slice(-5).join('\n')}`);
+        notice.setMessage(
+          `${t('pull.heading', { mode: modeLabel })}\n${allLines.slice(-5).join('\n')}`
+        );
       };
 
       try {
@@ -325,16 +329,22 @@ export default class OrimoraPlugin extends Plugin {
           { ...pullOpts, fallbackToZip: true },
           onProgress
         );
+        const errors =
+          result.errors.length > 0 ? t('pull.errorsSuffix', { count: result.errors.length }) : '';
         allLines.push(
-          `✓ ${job.collectionName}: ${result.written} written, ${result.skipped} skipped` +
-            (result.errors.length ? `, ${result.errors.length} errors` : '')
+          t('pull.lineOk', {
+            name: job.collectionName,
+            written: result.written,
+            skipped: result.skipped,
+            errors,
+          })
         );
         if (result.errors.length > 0) {
           logger.error(`Pull errors for "${job.collectionName}"`, result.errors);
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        allLines.push(`✗ ${job.collectionName}: ${msg}`);
+        allLines.push(t('pull.lineFail', { name: job.collectionName, msg }));
         logger.error(`Pull failed for "${job.collectionName}"`, err);
       }
     }

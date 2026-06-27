@@ -8,6 +8,7 @@ import { resolveConflict, resolveFolderConflictStrategy } from './plugin-ui/conf
 import { SyncLogNotice } from './plugin-ui/sync-log-notice';
 import { getErrorMessage } from './utils/errors';
 import { logger } from './utils/logger';
+import { t } from './i18n';
 
 export class PushEngine {
   private app: App;
@@ -39,7 +40,7 @@ export class PushEngine {
     if (!this.validateConfig()) return;
 
     const targetCollection = collectionId ?? this.settings.targetCollectionId;
-    const notice = new Notice(`Pushing "${file.basename}"…`, 0);
+    const notice = new Notice(t('push.pushing', { name: file.basename }), 0);
 
     try {
       const options = this.buildOptions(targetCollection, 'overwrite');
@@ -58,11 +59,11 @@ export class PushEngine {
 
       notice.hide();
       if (result) {
-        new Notice(`✓ "${file.basename}" pushed`, 5000);
+        new Notice(t('push.ok', { name: file.basename }), 5000);
       }
     } catch (e) {
       notice.hide();
-      new Notice(`✗ Push failed: ${getErrorMessage(e)}`, 8000);
+      new Notice(t('push.failed', { msg: getErrorMessage(e) }), 8000);
       logger.error('pushFile error', e);
     }
   }
@@ -74,7 +75,7 @@ export class PushEngine {
     const folderStrategy = await resolveFolderConflictStrategy(this.app);
     if (folderStrategy === 'cancel') return;
 
-    const log = new SyncLogNotice(`Pushing ${folder.name}…`);
+    const log = new SyncLogNotice(t('push.folderHeading', { name: folder.name }));
 
     const options = this.buildOptions(targetCollection, folderStrategy);
     const env = createObsidianSyncEnv({
@@ -87,18 +88,18 @@ export class PushEngine {
       const result = await syncFolder(options, env, folder.path);
       const ok = result.failed === 0;
       const summary = ok
-        ? `✓ ${result.success} file(s) successfully pushed`
-        : `✓ ${result.success} pushed, ✗ ${result.failed} failed`;
+        ? t('push.summaryOk', { count: result.success })
+        : t('push.summaryMixed', { success: result.success, failed: result.failed });
       log.finish(summary, ok);
     } catch (e) {
-      log.finish(`✗ Push failed: ${getErrorMessage(e)}`, false);
+      log.finish(t('push.failed', { msg: getErrorMessage(e) }), false);
       logger.error('pushFolder error', e);
     }
   }
 
   private validateConfig(): boolean {
     if (!this.settings.orimoraUrl || !this.settings.apiKey) {
-      new Notice('Orimora: Configure URL and API key in settings.');
+      new Notice(t('notice.configureUrlKey'));
       return false;
     }
     return true;

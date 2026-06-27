@@ -1,4 +1,5 @@
 import { Notice } from 'obsidian';
+import { t } from '../i18n';
 
 /**
  * A Notice that accumulates log lines (like a mini console).
@@ -38,7 +39,7 @@ export class SyncLogNotice {
     const title = headerRow.createEl('span', { text: heading });
     title.style.fontWeight = '600';
 
-    this.toggleBtn = headerRow.createEl('a', { text: '▾ collapse' });
+    this.toggleBtn = headerRow.createEl('a', { text: t('log.collapse') });
     this.toggleBtn.setAttribute('role', 'button');
     Object.assign(this.toggleBtn.style, {
       cursor: 'pointer',
@@ -84,7 +85,7 @@ export class SyncLogNotice {
       textAlign: 'right',
     });
 
-    const dismissBtn = this.footerEl.createEl('a', { text: 'Dismiss' });
+    const dismissBtn = this.footerEl.createEl('a', { text: t('log.dismiss') });
     dismissBtn.setAttribute('role', 'button');
     Object.assign(dismissBtn.style, {
       cursor: 'pointer',
@@ -125,6 +126,6 @@ export class SyncLogNotice {
     this.expanded = expand;
     this.logEl.style.display = expand ? '' : 'none';
     this.compactEl.style.display = expand ? 'none' : '';
-    this.toggleBtn.textContent = expand ? '▾ collapse' : '▸ expand';
+    this.toggleBtn.textContent = expand ? t('log.collapse') : t('log.expand');
   }
 }

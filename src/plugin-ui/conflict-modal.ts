@@ -1,5 +1,6 @@
 import { App, Modal, Setting } from 'obsidian';
 import type { ConflictResolution } from '../sync/types';
+import { t } from '../i18n';
 
 export type { ConflictResolution };
 export type FolderConflictStrategy = ConflictResolution;
@@ -70,12 +71,12 @@ export function resolveConflict(app: App, title: string): Promise<ConflictResolu
     new ChoiceModal<ConflictResolution>(
       app,
       {
-        heading: 'Document already exists',
-        message: `"${title}" already exists in Orimora. What would you like to do?`,
+        heading: t('conflict.doc.heading'),
+        message: t('conflict.doc.message', { title }),
         buttons: [
-          { label: 'Overwrite', value: 'overwrite', cta: true },
-          { label: 'Create duplicate', value: 'duplicate' },
-          { label: 'Cancel', value: 'cancel' },
+          { label: t('btn.overwrite'), value: 'overwrite', cta: true },
+          { label: t('btn.createDuplicate'), value: 'duplicate' },
+          { label: t('btn.cancel'), value: 'cancel' },
         ],
         fallback: 'cancel',
       },
@@ -89,13 +90,12 @@ export function resolveFolderConflictStrategy(app: App): Promise<FolderConflictS
     new ChoiceModal<FolderConflictStrategy>(
       app,
       {
-        heading: 'Conflict strategy for folder push',
-        message:
-          'What should happen when a document with the same title already exists in the workspace?',
+        heading: t('conflict.folder.heading'),
+        message: t('conflict.folder.message'),
         buttons: [
-          { label: 'Overwrite all', value: 'overwrite', cta: true },
-          { label: 'Create duplicates', value: 'duplicate' },
-          { label: 'Cancel', value: 'cancel' },
+          { label: t('btn.overwriteAll'), value: 'overwrite', cta: true },
+          { label: t('btn.createDuplicates'), value: 'duplicate' },
+          { label: t('btn.cancel'), value: 'cancel' },
         ],
         fallback: 'cancel',
       },

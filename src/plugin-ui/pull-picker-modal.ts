@@ -1,5 +1,6 @@
 import { App, Modal, Notice, Setting } from 'obsidian';
 import type { Collection } from '../orimora-client';
+import { t } from '../i18n';
 
 export interface PullJob {
   collectionId: string;
@@ -74,15 +75,15 @@ class PullPickerModal extends Modal {
   override onOpen(): void {
     const { contentEl } = this;
     contentEl.empty();
-    this.titleEl.setText('Pull from Orimora');
+    this.titleEl.setText(t('pullPicker.title'));
 
     if (this.jobs.size === 0) {
       contentEl.createEl('p', {
-        text: 'No collections available. Connect and load collections in plugin settings first.',
+        text: t('pullPicker.noCollections'),
         cls: 'setting-item-description',
       });
       new Setting(contentEl).addButton((btn) =>
-        btn.setButtonText('Close').onClick(() => {
+        btn.setButtonText(t('btn.close')).onClick(() => {
           this.resolve(null);
           this.close();
         })
@@ -91,14 +92,14 @@ class PullPickerModal extends Modal {
     }
 
     contentEl.createEl('p', {
-      text: 'Select collections to pull. The folder path shows where files will be written — auto-detected from existing synced files or the default pull folder from settings.',
+      text: t('pullPicker.intro'),
       cls: 'setting-item-description',
     });
 
     for (const [id, job] of this.jobs) {
       const setting = new Setting(contentEl)
         .setName(job.name)
-        .setDesc(`Folder: ${job.folder || '(vault root)'}`)
+        .setDesc(t('pullPicker.folderLabel', { folder: job.folder || t('pullPicker.vaultRoot') }))
         .addToggle((toggle) => {
           toggle.setValue(job.enabled);
           toggle.onChange((v) => {
@@ -114,7 +115,9 @@ class PullPickerModal extends Modal {
               const j = this.jobs.get(id);
               if (j) {
                 j.folder = v.trim().replace(/\/$/, '');
-                setting.setDesc(`Folder: ${j.folder || '(vault root)'}`);
+                setting.setDesc(
+                  t('pullPicker.folderLabel', { folder: j.folder || t('pullPicker.vaultRoot') })
+                );
               }
             });
           text.inputEl.style.width = '180px';
@@ -126,14 +129,14 @@ class PullPickerModal extends Modal {
     new Setting(contentEl)
       .addButton((btn) =>
         btn
-          .setButtonText('Pull selected')
+          .setButtonText(t('btn.pullSelected'))
           .setCta()
           .onClick(() => {
             const selected: PullJob[] = [];
             for (const [id, job] of this.jobs) {
               if (!job.enabled) continue;
               if (!job.folder.trim() && job.folder !== '') {
-                new Notice(`Orimora: Folder path for "${job.name}" is required.`);
+                new Notice(t('notice.folderRequired', { name: job.name }));
                 return;
               }
               selected.push({
@@ -143,7 +146,7 @@ class PullPickerModal extends Modal {
               });
             }
             if (selected.length === 0) {
-              new Notice('Orimora: No collections selected.');
+              new Notice(t('notice.noCollectionsSelected'));
               return;
             }
             this.resolve(selected);
@@ -151,7 +154,7 @@ class PullPickerModal extends Modal {
           })
       )
       .addButton((btn) =>
-        btn.setButtonText('Cancel').onClick(() => {
+        btn.setButtonText(t('btn.cancel')).onClick(() => {
           this.resolve(null);
           this.close();
         })

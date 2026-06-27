@@ -1,6 +1,6 @@
 {
   "name": "obsidian-orimora",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Obsidian plugin for Orimora (REST /api/v1, Bearer kb_…). Monorepo package.",
   "main": "main.js",
   "scripts": {

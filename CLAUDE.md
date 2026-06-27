@@ -42,6 +42,18 @@ orimora_last_synced: <iso>
 ---
 ```
 
+## i18n (Grundstandard, EN + DE)
+
+- Keine hartkodierten User-Strings. Alles über `t(key, vars?)` aus `src/i18n/`.
+- Kataloge `src/i18n/en.ts` (Baseline) + `de.ts`. **`de.ts` ist als
+  `Record<TranslationKey, string>` getypt** → fehlt ein Key, bricht der Build
+  (Key-Parität erzwungen, kein Tooling nötig).
+- Obsidian hat **keine** offizielle Plugin-i18n-API; De-facto-Standard ist die
+  App-Sprache aus `localStorage['language']`. Genau das macht `detectLocale()`
+  (alles mit `de`-Präfix → Deutsch, sonst EN), einmalig beim Laden, mit try/catch
+  für Nicht-Browser-Kontexte (Tests). Kein eigener Sprach-Schalter — folgt der App.
+- Platzhalter im Format `{name}`, gefüllt via `t(key, { name })`.
+
 ## Kein 2-Way Sync
 
 Nur Obsidian → App; kein Polling/Webhook zurück ins Vault.

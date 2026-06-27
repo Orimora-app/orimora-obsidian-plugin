@@ -173,9 +173,9 @@ var OrimoraApiBase = class {
     const wantTitle = title.toLowerCase();
     return (_a2 = json.data.find((d) => {
       var _a3, _b2, _c;
-      const t = (_b2 = (_a3 = d.title) == null ? void 0 : _a3.toLowerCase()) != null ? _b2 : "";
+      const t2 = (_b2 = (_a3 = d.title) == null ? void 0 : _a3.toLowerCase()) != null ? _b2 : "";
       const p = (_c = d.parentDocumentId) != null ? _c : void 0;
-      return t === wantTitle && p === wantParent;
+      return t2 === wantTitle && p === wantParent;
     })) != null ? _a2 : null;
   }
   async createAttachment(params) {
@@ -396,7 +396,7 @@ function buildMetadataBlock(rawContent) {
   for (const [key, value] of fields) {
     if (isExcluded(key)) continue;
     if (VERWEIS_KEYS.has(key.toLowerCase())) {
-      for (const t of asWikilinkTargets(value)) verweise.push(t);
+      for (const t2 of asWikilinkTargets(value)) verweise.push(t2);
       continue;
     }
     const rendered = Array.isArray(value) ? value.join(", ") : value;
@@ -412,7 +412,7 @@ function buildMetadataBlock(rawContent) {
   }
   if (verweise.length > 0) {
     const unique = [...new Set(verweise)];
-    parts.push(`**Verweise:** ${unique.map((t) => `[[${t}]]`).join(" \xB7 ")}`, "");
+    parts.push(`**Verweise:** ${unique.map((t2) => `[[${t2}]]`).join(" \xB7 ")}`, "");
   }
   parts.push("---", "");
   return parts.join("\n");
@@ -1315,6 +1315,278 @@ function createObsidianSyncEnv(options) {
 
 // src/plugin-ui/conflict-modal.ts
 var import_obsidian3 = require("obsidian");
+
+// src/i18n/en.ts
+var en = {
+  // Commands + context menus
+  "cmd.pushActiveFile": "Push active file to Orimora",
+  "cmd.pushFolder": "Push folder to Orimora",
+  "cmd.pullZip": "Pull collection from Orimora (ZIP snapshot)",
+  "cmd.pullSelective": "Pull changed documents from Orimora (incremental)",
+  "cmd.pullPicker": "Pull from Orimora (select folders\u2026)",
+  "cmd.checkSyncState": "Check Orimora sync state of active note",
+  "menu.pushFile": "Push to Orimora",
+  "menu.pushFolder": "Push folder to Orimora",
+  // Drift status bar
+  "drift.checking.text": "Orimora: \u2026",
+  "drift.checking.title": "Checking Orimora sync state\u2026",
+  "drift.inSync.text": "Orimora \u2713",
+  "drift.inSync.title": "Up to date with Orimora",
+  "drift.behind.text": "Orimora \u2193 newer",
+  "drift.behind.title": "A newer version exists on Orimora \u2014 click to pull changes",
+  "drift.error.text": "Orimora ?",
+  "drift.error.title": "Could not check Orimora (offline, or document not found)",
+  // Pull flow
+  "mode.zip": "ZIP snapshot",
+  "mode.incremental": "incremental",
+  "pull.starting": "Orimora: Starting {mode} pull\u2026",
+  "pull.startingMulti": "Orimora: Starting {mode} pull for {count} collection(s)\u2026",
+  "pull.heading": "Orimora Pull ({mode})",
+  "pull.complete": "Orimora {mode} pull complete: {written} written, {skipped} skipped{errors}.",
+  "pull.errorsSuffix": ", {count} errors",
+  "pull.failed": "Orimora {mode} pull failed: {msg}",
+  "pull.lineOk": "\u2713 {name}: {written} written, {skipped} skipped{errors}",
+  "pull.lineFail": "\u2717 {name}: {msg}",
+  // Notices
+  "notice.noCollectionsAvailable": "Orimora: No collections available. Check URL and API key.",
+  "notice.setUrlKeyFirst": "Orimora: Set URL and API key in Settings first.",
+  "notice.noPullCollection": "Orimora: No collection configured for pull. Set it in Settings \u2192 Pull Collection.",
+  "notice.loadingCollections": "Orimora: Loading collections\u2026",
+  "notice.noCollectionsFound": "Orimora: No collections found. Check URL and API key.",
+  "notice.connectionFailed": "Connection failed. Check URL and API key.",
+  "notice.couldNotLoadCollections": "Could not load collections.",
+  "notice.collectionsLoaded": "{count} collection(s) loaded.",
+  "notice.configureUrlKey": "Orimora: Configure URL and API key in settings.",
+  "notice.folderRequired": 'Orimora: Folder path for "{name}" is required.',
+  "notice.noCollectionsSelected": "Orimora: No collections selected.",
+  // Settings — security banners
+  "sec.label.native": "API key in secret storage: ",
+  "sec.label.encrypted": "API key is encrypted: ",
+  "sec.label.notice": "Security notice: ",
+  "sec.label.insecure": "Insecure connection: ",
+  "sec.msg.native": "Your API key is stored in Obsidian's secret storage \u2014 only a reference is kept in data.json, so the key never travels with a synced or shared vault.",
+  "sec.msg.safeStorage": "Your API key is stored encrypted via the OS keychain (Electron safeStorage) and cannot be read on another machine. Update Obsidian to 1.11.4+ to use the native secret storage.",
+  "sec.msg.plaintext": "The API key is stored in plain text in data.json because neither native secret storage nor the OS keychain is available. Exclude data.json from public cloud sync (iCloud, Dropbox, \u2026).",
+  "warn.http": "Plain HTTP detected \u2014 your API key will be transmitted unencrypted. Use HTTPS unless this is a private localhost setup.",
+  // Settings — fields
+  "settings.url.name": "Orimora URL",
+  "settings.url.desc": "Origin of your Orimora deployment (same as in the browser), e.g. https://wiki.example.com",
+  "settings.apiKey.name": "API key",
+  "settings.apiKey.desc": "Orimora API key (Settings \u2192 Developers); prefix kb_",
+  "settings.test.name": "Test connection",
+  "settings.test.desc": "Verify API key and load collections",
+  "settings.defaultCollection.name": "Default Collection",
+  "settings.defaultCollection.desc": "Documents will be pushed to this collection by default",
+  "settings.removeToc.name": "Remove table of contents",
+  "settings.removeToc.desc": "Strip TOC blocks (lists of [[#section]] links) before pushing",
+  "settings.metadataBlock.name": "Sync frontmatter as a metadata block",
+  "settings.metadataBlock.desc": 'Project non-tag frontmatter into a "## Metadaten" table (with verweise as links) at the top of the document on push, and strip it again on pull. When off, frontmatter is dropped on push.',
+  "settings.pullSection.title": "Pull from Orimora",
+  "settings.pullSection.desc": "Two pull modes are available. Incremental pull fetches only documents changed since the last sync \u2014 ideal for daily use. Full ZIP snapshot downloads the entire collection and overwrites all local files \u2014 useful for first-time setup or after bulk changes.",
+  "settings.pullFolder.name": "Pull folder",
+  "settings.pullFolder.desc": "Vault-relative folder path where pulled documents are stored (created if missing)",
+  "settings.pullCollection.name": "Pull collection",
+  "settings.pullCollection.desc": "Collection to pull from. Defaults to the Push default collection if left empty.",
+  "settings.incremental.name": "Incremental pull (recommended)",
+  "settings.incremental.desc": "Fetch only documents changed since the last sync. Falls back to full ZIP on first run.",
+  "settings.fullZip.name": "Full ZIP snapshot",
+  "settings.fullZip.desc": "Download the complete collection and overwrite all local files.",
+  // Dropdown placeholders
+  "dropdown.connectFirst": "\u2014 Connect first \u2014",
+  "dropdown.sameAsPush": "\u2014 same as Push collection \u2014",
+  "dropdown.idFallback": "ID: {id}\u2026 (connect to load names)",
+  // Buttons
+  "btn.connect": "Connect",
+  "btn.checking": "Checking\u2026",
+  "btn.connected": "\u2713 Connected",
+  "btn.failed": "\u2717 Failed",
+  "btn.pullChanges": "Pull changes",
+  "btn.pulling": "Pulling\u2026",
+  "btn.fullPull": "Full pull",
+  "btn.push": "Push",
+  "btn.cancel": "Cancel",
+  "btn.close": "Close",
+  "btn.pullSelected": "Pull selected",
+  "btn.overwrite": "Overwrite",
+  "btn.createDuplicate": "Create duplicate",
+  "btn.overwriteAll": "Overwrite all",
+  "btn.createDuplicates": "Create duplicates",
+  // Collection picker modal
+  "picker.title": "Select target collection",
+  "picker.collection.name": "Collection",
+  "picker.collection.desc": "Where should the document be pushed to?",
+  // Pull picker modal
+  "pullPicker.title": "Pull from Orimora",
+  "pullPicker.noCollections": "No collections available. Connect and load collections in plugin settings first.",
+  "pullPicker.intro": "Select collections to pull. The folder path shows where files will be written \u2014 auto-detected from existing synced files or the default pull folder from settings.",
+  "pullPicker.folderLabel": "Folder: {folder}",
+  "pullPicker.vaultRoot": "(vault root)",
+  // Conflict modal
+  "conflict.doc.heading": "Document already exists",
+  "conflict.doc.message": '"{title}" already exists in Orimora. What would you like to do?',
+  "conflict.folder.heading": "Conflict strategy for folder push",
+  "conflict.folder.message": "What should happen when a document with the same title already exists in the workspace?",
+  // Sync log notice
+  "log.collapse": "\u25BE collapse",
+  "log.expand": "\u25B8 expand",
+  "log.dismiss": "Dismiss",
+  // Push engine
+  "push.pushing": 'Pushing "{name}"\u2026',
+  "push.ok": '\u2713 "{name}" pushed',
+  "push.failed": "\u2717 Push failed: {msg}",
+  "push.folderHeading": "Pushing {name}\u2026",
+  "push.summaryOk": "\u2713 {count} file(s) successfully pushed",
+  "push.summaryMixed": "\u2713 {success} pushed, \u2717 {failed} failed"
+};
+var en_default = en;
+
+// src/i18n/de.ts
+var de = {
+  // Befehle + Kontextmenüs
+  "cmd.pushActiveFile": "Aktive Datei zu Orimora pushen",
+  "cmd.pushFolder": "Ordner zu Orimora pushen",
+  "cmd.pullZip": "Collection von Orimora holen (ZIP-Snapshot)",
+  "cmd.pullSelective": "Ge\xE4nderte Dokumente von Orimora holen (inkrementell)",
+  "cmd.pullPicker": "Von Orimora holen (Ordner ausw\xE4hlen\u2026)",
+  "cmd.checkSyncState": "Orimora-Sync-Status der aktiven Notiz pr\xFCfen",
+  "menu.pushFile": "Zu Orimora pushen",
+  "menu.pushFolder": "Ordner zu Orimora pushen",
+  // Drift-Statusleiste
+  "drift.checking.text": "Orimora: \u2026",
+  "drift.checking.title": "Pr\xFCfe Orimora-Sync-Status\u2026",
+  "drift.inSync.text": "Orimora \u2713",
+  "drift.inSync.title": "Aktuell mit Orimora",
+  "drift.behind.text": "Orimora \u2193 neuer",
+  "drift.behind.title": "Auf Orimora existiert eine neuere Version \u2014 klicken zum Holen",
+  "drift.error.text": "Orimora ?",
+  "drift.error.title": "Orimora konnte nicht gepr\xFCft werden (offline oder Dokument nicht gefunden)",
+  // Pull-Ablauf
+  "mode.zip": "ZIP-Snapshot",
+  "mode.incremental": "inkrementell",
+  "pull.starting": "Orimora: Starte {mode}-Pull\u2026",
+  "pull.startingMulti": "Orimora: Starte {mode}-Pull f\xFCr {count} Collection(s)\u2026",
+  "pull.heading": "Orimora-Pull ({mode})",
+  "pull.complete": "Orimora {mode}-Pull abgeschlossen: {written} geschrieben, {skipped} \xFCbersprungen{errors}.",
+  "pull.errorsSuffix": ", {count} Fehler",
+  "pull.failed": "Orimora {mode}-Pull fehlgeschlagen: {msg}",
+  "pull.lineOk": "\u2713 {name}: {written} geschrieben, {skipped} \xFCbersprungen{errors}",
+  "pull.lineFail": "\u2717 {name}: {msg}",
+  // Hinweise
+  "notice.noCollectionsAvailable": "Orimora: Keine Collections verf\xFCgbar. URL und API-Key pr\xFCfen.",
+  "notice.setUrlKeyFirst": "Orimora: Zuerst URL und API-Key in den Einstellungen setzen.",
+  "notice.noPullCollection": "Orimora: Keine Collection f\xFCr den Pull konfiguriert. In Einstellungen \u2192 Pull-Collection setzen.",
+  "notice.loadingCollections": "Orimora: Lade Collections\u2026",
+  "notice.noCollectionsFound": "Orimora: Keine Collections gefunden. URL und API-Key pr\xFCfen.",
+  "notice.connectionFailed": "Verbindung fehlgeschlagen. URL und API-Key pr\xFCfen.",
+  "notice.couldNotLoadCollections": "Collections konnten nicht geladen werden.",
+  "notice.collectionsLoaded": "{count} Collection(s) geladen.",
+  "notice.configureUrlKey": "Orimora: URL und API-Key in den Einstellungen konfigurieren.",
+  "notice.folderRequired": "Orimora: Ordnerpfad f\xFCr \u201E{name}\u201C ist erforderlich.",
+  "notice.noCollectionsSelected": "Orimora: Keine Collections ausgew\xE4hlt.",
+  // Einstellungen — Sicherheitsbanner
+  "sec.label.native": "API-Key im Secret Storage: ",
+  "sec.label.encrypted": "API-Key ist verschl\xFCsselt: ",
+  "sec.label.notice": "Sicherheitshinweis: ",
+  "sec.label.insecure": "Unsichere Verbindung: ",
+  "sec.msg.native": "Dein API-Key liegt im Secret Storage von Obsidian \u2014 in data.json wird nur eine Referenz gespeichert, der Key wandert also nie mit einem synchronisierten oder geteilten Vault mit.",
+  "sec.msg.safeStorage": "Dein API-Key wird verschl\xFCsselt \xFCber den OS-Schl\xFCsselbund (Electron safeStorage) gespeichert und kann auf einem anderen Rechner nicht gelesen werden. Aktualisiere Obsidian auf 1.11.4+, um den nativen Secret Storage zu nutzen.",
+  "sec.msg.plaintext": "Der API-Key liegt im Klartext in data.json, weil weder der native Secret Storage noch der OS-Schl\xFCsselbund verf\xFCgbar ist. Schlie\xDFe data.json von \xF6ffentlicher Cloud-Synchronisierung aus (iCloud, Dropbox, \u2026).",
+  "warn.http": "Klartext-HTTP erkannt \u2014 dein API-Key w\xFCrde unverschl\xFCsselt \xFCbertragen. Nutze HTTPS, au\xDFer dies ist ein privates localhost-Setup.",
+  // Einstellungen — Felder
+  "settings.url.name": "Orimora-URL",
+  "settings.url.desc": "Ursprung deiner Orimora-Installation (wie im Browser), z. B. https://wiki.example.com",
+  "settings.apiKey.name": "API-Key",
+  "settings.apiKey.desc": "Orimora-API-Key (Einstellungen \u2192 Entwickler); Pr\xE4fix kb_",
+  "settings.test.name": "Verbindung testen",
+  "settings.test.desc": "API-Key pr\xFCfen und Collections laden",
+  "settings.defaultCollection.name": "Standard-Collection",
+  "settings.defaultCollection.desc": "Dokumente werden standardm\xE4\xDFig in diese Collection gepusht",
+  "settings.removeToc.name": "Inhaltsverzeichnis entfernen",
+  "settings.removeToc.desc": "TOC-Bl\xF6cke (Listen von [[#abschnitt]]-Links) vor dem Pushen entfernen",
+  "settings.metadataBlock.name": "Frontmatter als Metadaten-Block synchronisieren",
+  "settings.metadataBlock.desc": "Nicht-Tag-Frontmatter beim Pushen in eine \u201E## Metadaten\u201C-Tabelle (mit verweise als Links) am Dokumentanfang projizieren und beim Pull wieder entfernen. Wenn aus, wird Frontmatter beim Pushen verworfen.",
+  "settings.pullSection.title": "Von Orimora holen",
+  "settings.pullSection.desc": "Es gibt zwei Pull-Modi. Der inkrementelle Pull holt nur seit dem letzten Sync ge\xE4nderte Dokumente \u2014 ideal f\xFCr den t\xE4glichen Einsatz. Der volle ZIP-Snapshot l\xE4dt die gesamte Collection und \xFCberschreibt alle lokalen Dateien \u2014 n\xFCtzlich f\xFCr die Ersteinrichtung oder nach Massen\xE4nderungen.",
+  "settings.pullFolder.name": "Pull-Ordner",
+  "settings.pullFolder.desc": "Vault-relativer Ordnerpfad, in dem geholte Dokumente gespeichert werden (wird angelegt, falls fehlend)",
+  "settings.pullCollection.name": "Pull-Collection",
+  "settings.pullCollection.desc": "Collection, aus der geholt wird. Standard ist die Push-Standard-Collection, wenn leer.",
+  "settings.incremental.name": "Inkrementeller Pull (empfohlen)",
+  "settings.incremental.desc": "Nur seit dem letzten Sync ge\xE4nderte Dokumente holen. Beim ersten Lauf R\xFCckfall auf vollen ZIP.",
+  "settings.fullZip.name": "Voller ZIP-Snapshot",
+  "settings.fullZip.desc": "Die komplette Collection laden und alle lokalen Dateien \xFCberschreiben.",
+  // Dropdown-Platzhalter
+  "dropdown.connectFirst": "\u2014 zuerst verbinden \u2014",
+  "dropdown.sameAsPush": "\u2014 wie Push-Collection \u2014",
+  "dropdown.idFallback": "ID: {id}\u2026 (verbinden, um Namen zu laden)",
+  // Buttons
+  "btn.connect": "Verbinden",
+  "btn.checking": "Pr\xFCfe\u2026",
+  "btn.connected": "\u2713 Verbunden",
+  "btn.failed": "\u2717 Fehlgeschlagen",
+  "btn.pullChanges": "\xC4nderungen holen",
+  "btn.pulling": "Hole\u2026",
+  "btn.fullPull": "Voller Pull",
+  "btn.push": "Pushen",
+  "btn.cancel": "Abbrechen",
+  "btn.close": "Schlie\xDFen",
+  "btn.pullSelected": "Auswahl holen",
+  "btn.overwrite": "\xDCberschreiben",
+  "btn.createDuplicate": "Duplikat erstellen",
+  "btn.overwriteAll": "Alle \xFCberschreiben",
+  "btn.createDuplicates": "Duplikate erstellen",
+  // Collection-Picker-Modal
+  "picker.title": "Ziel-Collection ausw\xE4hlen",
+  "picker.collection.name": "Collection",
+  "picker.collection.desc": "Wohin soll das Dokument gepusht werden?",
+  // Pull-Picker-Modal
+  "pullPicker.title": "Von Orimora holen",
+  "pullPicker.noCollections": "Keine Collections verf\xFCgbar. Zuerst in den Plugin-Einstellungen verbinden und Collections laden.",
+  "pullPicker.intro": "W\xE4hle die zu holenden Collections. Der Ordnerpfad zeigt, wohin die Dateien geschrieben werden \u2014 automatisch erkannt aus vorhandenen synchronisierten Dateien oder dem Standard-Pull-Ordner aus den Einstellungen.",
+  "pullPicker.folderLabel": "Ordner: {folder}",
+  "pullPicker.vaultRoot": "(Vault-Wurzel)",
+  // Konflikt-Modal
+  "conflict.doc.heading": "Dokument existiert bereits",
+  "conflict.doc.message": "\u201E{title}\u201C existiert bereits in Orimora. Was m\xF6chtest du tun?",
+  "conflict.folder.heading": "Konfliktstrategie f\xFCr Ordner-Push",
+  "conflict.folder.message": "Was soll passieren, wenn ein Dokument mit gleichem Titel bereits im Workspace existiert?",
+  // Sync-Log-Notice
+  "log.collapse": "\u25BE einklappen",
+  "log.expand": "\u25B8 ausklappen",
+  "log.dismiss": "Schlie\xDFen",
+  // Push-Engine
+  "push.pushing": "Pushe \u201E{name}\u201C\u2026",
+  "push.ok": "\u2713 \u201E{name}\u201C gepusht",
+  "push.failed": "\u2717 Push fehlgeschlagen: {msg}",
+  "push.folderHeading": "Pushe {name}\u2026",
+  "push.summaryOk": "\u2713 {count} Datei(en) erfolgreich gepusht",
+  "push.summaryMixed": "\u2713 {success} gepusht, \u2717 {failed} fehlgeschlagen"
+};
+var de_default = de;
+
+// src/i18n/index.ts
+var catalogues = { en: en_default, de: de_default };
+function detectLocale() {
+  try {
+    const lang = typeof window !== "undefined" && window.localStorage ? window.localStorage.getItem("language") : null;
+    return (lang == null ? void 0 : lang.toLowerCase().startsWith("de")) ? "de" : "en";
+  } catch (e) {
+    return "en";
+  }
+}
+var locale = detectLocale();
+function t(key, vars) {
+  var _a2, _b2;
+  let s = (_b2 = (_a2 = catalogues[locale]) == null ? void 0 : _a2[key]) != null ? _b2 : en_default[key];
+  if (vars) {
+    for (const name of Object.keys(vars)) {
+      s = s.split(`{${name}}`).join(String(vars[name]));
+    }
+  }
+  return s;
+}
+
+// src/plugin-ui/conflict-modal.ts
 var ChoiceModal = class extends import_obsidian3.Modal {
   constructor(app, opts, resolve) {
     super(app);
@@ -1354,12 +1626,12 @@ function resolveConflict(app, title) {
     new ChoiceModal(
       app,
       {
-        heading: "Document already exists",
-        message: `"${title}" already exists in Orimora. What would you like to do?`,
+        heading: t("conflict.doc.heading"),
+        message: t("conflict.doc.message", { title }),
         buttons: [
-          { label: "Overwrite", value: "overwrite", cta: true },
-          { label: "Create duplicate", value: "duplicate" },
-          { label: "Cancel", value: "cancel" }
+          { label: t("btn.overwrite"), value: "overwrite", cta: true },
+          { label: t("btn.createDuplicate"), value: "duplicate" },
+          { label: t("btn.cancel"), value: "cancel" }
         ],
         fallback: "cancel"
       },
@@ -1372,12 +1644,12 @@ function resolveFolderConflictStrategy(app) {
     new ChoiceModal(
       app,
       {
-        heading: "Conflict strategy for folder push",
-        message: "What should happen when a document with the same title already exists in the workspace?",
+        heading: t("conflict.folder.heading"),
+        message: t("conflict.folder.message"),
         buttons: [
-          { label: "Overwrite all", value: "overwrite", cta: true },
-          { label: "Create duplicates", value: "duplicate" },
-          { label: "Cancel", value: "cancel" }
+          { label: t("btn.overwriteAll"), value: "overwrite", cta: true },
+          { label: t("btn.createDuplicates"), value: "duplicate" },
+          { label: t("btn.cancel"), value: "cancel" }
         ],
         fallback: "cancel"
       },
@@ -1409,7 +1681,7 @@ var SyncLogNotice = class {
     });
     const title = headerRow.createEl("span", { text: heading });
     title.style.fontWeight = "600";
-    this.toggleBtn = headerRow.createEl("a", { text: "\u25BE collapse" });
+    this.toggleBtn = headerRow.createEl("a", { text: t("log.collapse") });
     this.toggleBtn.setAttribute("role", "button");
     Object.assign(this.toggleBtn.style, {
       cursor: "pointer",
@@ -1448,7 +1720,7 @@ var SyncLogNotice = class {
       marginTop: "6px",
       textAlign: "right"
     });
-    const dismissBtn = this.footerEl.createEl("a", { text: "Dismiss" });
+    const dismissBtn = this.footerEl.createEl("a", { text: t("log.dismiss") });
     dismissBtn.setAttribute("role", "button");
     Object.assign(dismissBtn.style, {
       cursor: "pointer",
@@ -1482,7 +1754,7 @@ var SyncLogNotice = class {
     this.expanded = expand;
     this.logEl.style.display = expand ? "" : "none";
     this.compactEl.style.display = expand ? "none" : "";
-    this.toggleBtn.textContent = expand ? "\u25BE collapse" : "\u25B8 expand";
+    this.toggleBtn.textContent = expand ? t("log.collapse") : t("log.expand");
   }
 };
 
@@ -1507,7 +1779,7 @@ var PushEngine = class {
   async pushFile(file, collectionId) {
     if (!this.validateConfig()) return;
     const targetCollection = collectionId != null ? collectionId : this.settings.targetCollectionId;
-    const notice = new import_obsidian5.Notice(`Pushing "${file.basename}"\u2026`, 0);
+    const notice = new import_obsidian5.Notice(t("push.pushing", { name: file.basename }), 0);
     try {
       const options = this.buildOptions(targetCollection, "overwrite");
       const env = createObsidianSyncEnv({
@@ -1523,11 +1795,11 @@ var PushEngine = class {
       const result = await syncDocument(options, env, fd2);
       notice.hide();
       if (result) {
-        new import_obsidian5.Notice(`\u2713 "${file.basename}" pushed`, 5e3);
+        new import_obsidian5.Notice(t("push.ok", { name: file.basename }), 5e3);
       }
     } catch (e) {
       notice.hide();
-      new import_obsidian5.Notice(`\u2717 Push failed: ${getErrorMessage(e)}`, 8e3);
+      new import_obsidian5.Notice(t("push.failed", { msg: getErrorMessage(e) }), 8e3);
       logger.error("pushFile error", e);
     }
   }
@@ -1536,7 +1808,7 @@ var PushEngine = class {
     const targetCollection = collectionId != null ? collectionId : this.settings.targetCollectionId;
     const folderStrategy = await resolveFolderConflictStrategy(this.app);
     if (folderStrategy === "cancel") return;
-    const log = new SyncLogNotice(`Pushing ${folder.name}\u2026`);
+    const log = new SyncLogNotice(t("push.folderHeading", { name: folder.name }));
     const options = this.buildOptions(targetCollection, folderStrategy);
     const env = createObsidianSyncEnv({
       app: this.app,
@@ -1546,16 +1818,16 @@ var PushEngine = class {
     try {
       const result = await syncFolder(options, env, folder.path);
       const ok = result.failed === 0;
-      const summary = ok ? `\u2713 ${result.success} file(s) successfully pushed` : `\u2713 ${result.success} pushed, \u2717 ${result.failed} failed`;
+      const summary = ok ? t("push.summaryOk", { count: result.success }) : t("push.summaryMixed", { success: result.success, failed: result.failed });
       log.finish(summary, ok);
     } catch (e) {
-      log.finish(`\u2717 Push failed: ${getErrorMessage(e)}`, false);
+      log.finish(t("push.failed", { msg: getErrorMessage(e) }), false);
       logger.error("pushFolder error", e);
     }
   }
   validateConfig() {
     if (!this.settings.orimoraUrl || !this.settings.apiKey) {
-      new import_obsidian5.Notice("Orimora: Configure URL and API key in settings.");
+      new import_obsidian5.Notice(t("notice.configureUrlKey"));
       return false;
     }
     return true;
@@ -1820,16 +2092,16 @@ var inflt = function(dat, st, buf, dict) {
       var type = bits(dat, pos + 1, 3);
       pos += 3;
       if (!type) {
-        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
-        if (t > sl) {
+        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t2 = s + l;
+        if (t2 > sl) {
           if (noSt)
             err(0);
           break;
         }
         if (resize)
           cbuf(bt + l);
-        buf.set(dat.subarray(s, t), bt);
-        st.b = bt += l, st.p = pos = t * 8, st.f = final;
+        buf.set(dat.subarray(s, t2), bt);
+        st.b = bt += l, st.p = pos = t2 * 8, st.f = final;
         continue;
       } else if (type == 1)
         lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
@@ -1960,8 +2232,8 @@ var wcln = function(fn, fnStr, td2) {
           fnStr += st_1.slice(spInd, st_1.indexOf("(", spInd));
         } else {
           fnStr += st_1;
-          for (var t in v.prototype)
-            fnStr += ";" + k + ".prototype." + t + "=" + v.prototype[t].toString();
+          for (var t2 in v.prototype)
+            fnStr += ";" + k + ".prototype." + t2 + "=" + v.prototype[t2].toString();
         }
       } else
         fnStr += st_1;
@@ -2210,8 +2482,8 @@ async function mapLimit(items, concurrency, fn) {
 function reconcileTags(existing, remote) {
   var _a2;
   const existingList = toTagList(existing);
-  const existingByLower = new Map(existingList.map((t) => [t.toLowerCase(), t]));
-  const remoteLower = remote.map((t) => t.toLowerCase());
+  const existingByLower = new Map(existingList.map((t2) => [t2.toLowerCase(), t2]));
+  const remoteLower = remote.map((t2) => t2.toLowerCase());
   const sameSet = existingList.length === remote.length && remoteLower.every((l) => existingByLower.has(l)) && new Set(remoteLower).size === remoteLower.length;
   if (sameSet) return void 0;
   const seen = /* @__PURE__ */ new Set();
@@ -2535,7 +2807,7 @@ __export(external_exports, {
   custom: () => custom,
   date: () => dateType,
   datetimeRegex: () => datetimeRegex,
-  defaultErrorMap: () => en_default,
+  defaultErrorMap: () => en_default2,
   discriminatedUnion: () => discriminatedUnionType,
   effect: () => effectsType,
   enum: () => enumType,
@@ -2677,8 +2949,8 @@ var ZodParsedType = util.arrayToEnum([
   "set"
 ]);
 var getParsedType = (data) => {
-  const t = typeof data;
-  switch (t) {
+  const t2 = typeof data;
+  switch (t2) {
     case "undefined":
       return ZodParsedType.undefined;
     case "string":
@@ -2937,10 +3209,10 @@ var errorMap = (issue, _ctx) => {
   }
   return { message };
 };
-var en_default = errorMap;
+var en_default2 = errorMap;
 
 // node_modules/zod/v3/errors.js
-var overrideErrorMap = en_default;
+var overrideErrorMap = en_default2;
 function setErrorMap(map) {
   overrideErrorMap = map;
 }
@@ -2988,7 +3260,7 @@ function addIssueToContext(ctx, issueData) {
       // then schema-bound map if available
       overrideMap,
       // then global override map
-      overrideMap === en_default ? void 0 : en_default
+      overrideMap === en_default2 ? void 0 : en_default2
       // then global default map
     ].filter((x2) => !!x2)
   });
@@ -5764,7 +6036,7 @@ var ZodFunction = class _ZodFunction extends ZodType {
       return makeIssue({
         data: args,
         path: ctx.path,
-        errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap(), en_default].filter((x2) => !!x2),
+        errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap(), en_default2].filter((x2) => !!x2),
         issueData: {
           code: ZodIssueCode.invalid_arguments,
           argumentsError: error
@@ -5775,7 +6047,7 @@ var ZodFunction = class _ZodFunction extends ZodType {
       return makeIssue({
         data: returns,
         path: ctx.path,
-        errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap(), en_default].filter((x2) => !!x2),
+        errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap(), en_default2].filter((x2) => !!x2),
         issueData: {
           code: ZodIssueCode.invalid_return_type,
           returnTypeError: error
@@ -6735,26 +7007,24 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
     const securityNotice = containerEl.createEl("div", { cls: "callout" });
     securityNotice.style.cssText = secure ? "background:var(--background-modifier-success-hover, var(--background-modifier-success));border-left:3px solid var(--color-green);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;" : "background:var(--background-modifier-error-hover);border-left:3px solid var(--color-orange);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;";
     securityNotice.createEl("strong", {
-      text: secure ? storage.mode === "native" ? "API key in secret storage: " : "API key is encrypted: " : "Security notice: "
+      text: secure ? storage.mode === "native" ? t("sec.label.native") : t("sec.label.encrypted") : t("sec.label.notice")
     });
-    securityNotice.appendText(storage.message);
+    securityNotice.appendText(t(`sec.msg.${storage.mode}`));
     const httpWarningEl = containerEl.createEl("div");
     httpWarningEl.style.cssText = "background:var(--background-modifier-error-hover);border-left:3px solid var(--color-red);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;display:none;";
     const updateHttpWarning = (url) => {
       const message = httpWarningFor(url);
       if (message) {
         httpWarningEl.empty();
-        httpWarningEl.createEl("strong", { text: "Insecure connection: " });
-        httpWarningEl.appendText(message);
+        httpWarningEl.createEl("strong", { text: t("sec.label.insecure") });
+        httpWarningEl.appendText(t("warn.http"));
         httpWarningEl.style.display = "";
       } else {
         httpWarningEl.style.display = "none";
       }
     };
     updateHttpWarning(this.plugin.settings.orimoraUrl);
-    new import_obsidian8.Setting(containerEl).setName("Orimora URL").setDesc(
-      "Origin of your Orimora deployment (same as in the browser), e.g. https://wiki.example.com"
-    ).addText(
+    new import_obsidian8.Setting(containerEl).setName(t("settings.url.name")).setDesc(t("settings.url.desc")).addText(
       (text) => text.setPlaceholder("https://wiki.example.com").setValue(this.plugin.settings.orimoraUrl).onChange(async (value) => {
         const raw = value.trim().replace(/\/$/, "");
         try {
@@ -6766,31 +7036,31 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian8.Setting(containerEl).setName("API key").setDesc("Orimora API key (Settings \u2192 Developers); prefix kb_").addText((text) => {
+    new import_obsidian8.Setting(containerEl).setName(t("settings.apiKey.name")).setDesc(t("settings.apiKey.desc")).addText((text) => {
       text.setPlaceholder("kb_\u2026").setValue(this.plugin.settings.apiKey).onChange(async (value) => {
         this.plugin.settings.apiKey = value.trim();
         await this.plugin.saveSettings();
       });
       text.inputEl.type = "password";
     });
-    new import_obsidian8.Setting(containerEl).setName("Test connection").setDesc("Verify API key and load collections").addButton(
-      (btn) => btn.setButtonText("Connect").setCta().onClick(async () => {
-        btn.setButtonText("Checking\u2026");
+    new import_obsidian8.Setting(containerEl).setName(t("settings.test.name")).setDesc(t("settings.test.desc")).addButton(
+      (btn) => btn.setButtonText(t("btn.connect")).setCta().onClick(async () => {
+        btn.setButtonText(t("btn.checking"));
         btn.setDisabled(true);
         const ok = await this.plugin.client.validateAuth();
         btn.setDisabled(false);
         if (ok) {
-          btn.setButtonText("\u2713 Connected");
+          btn.setButtonText(t("btn.connected"));
           await this.loadCollections();
         } else {
-          btn.setButtonText("\u2717 Failed");
-          new import_obsidian8.Notice("Connection failed. Check URL and API key.");
+          btn.setButtonText(t("btn.failed"));
+          new import_obsidian8.Notice(t("notice.connectionFailed"));
         }
       })
     );
-    new import_obsidian8.Setting(containerEl).setName("Default Collection").setDesc("Documents will be pushed to this collection by default").addDropdown((dropdown) => {
+    new import_obsidian8.Setting(containerEl).setName(t("settings.defaultCollection.name")).setDesc(t("settings.defaultCollection.desc")).addDropdown((dropdown) => {
       this.collectionDropdown = dropdown;
-      dropdown.addOption("", "\u2014 Connect first \u2014");
+      dropdown.addOption("", t("dropdown.connectFirst"));
       if (this.plugin.settings.targetCollectionId) {
         dropdown.addOption(
           this.plugin.settings.targetCollectionId,
@@ -6807,39 +7077,37 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
         await this.plugin.saveSettings();
       });
     });
-    new import_obsidian8.Setting(containerEl).setName("Remove table of contents").setDesc("Strip TOC blocks (lists of [[#section]] links) before pushing").addToggle(
+    new import_obsidian8.Setting(containerEl).setName(t("settings.removeToc.name")).setDesc(t("settings.removeToc.desc")).addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.removeToc).onChange(async (value) => {
         this.plugin.settings.removeToc = value;
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian8.Setting(containerEl).setName("Sync frontmatter as a metadata block").setDesc(
-      'Project non-tag frontmatter into a "## Metadaten" table (with verweise as links) at the top of the document on push, and strip it again on pull. When off, frontmatter is dropped on push.'
-    ).addToggle(
+    new import_obsidian8.Setting(containerEl).setName(t("settings.metadataBlock.name")).setDesc(t("settings.metadataBlock.desc")).addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.includeMetadataBlock).onChange(async (value) => {
         this.plugin.settings.includeMetadataBlock = value;
         await this.plugin.saveSettings();
       })
     );
-    containerEl.createEl("h3", { text: "Pull from Orimora" });
+    containerEl.createEl("h3", { text: t("settings.pullSection.title") });
     containerEl.createEl("p", {
-      text: "Two pull modes are available. Incremental pull fetches only documents changed since the last sync \u2014 ideal for daily use. Full ZIP snapshot downloads the entire collection and overwrites all local files \u2014 useful for first-time setup or after bulk changes.",
+      text: t("settings.pullSection.desc"),
       cls: "setting-item-description"
     });
-    new import_obsidian8.Setting(containerEl).setName("Pull folder").setDesc("Vault-relative folder path where pulled documents are stored (created if missing)").addText(
+    new import_obsidian8.Setting(containerEl).setName(t("settings.pullFolder.name")).setDesc(t("settings.pullFolder.desc")).addText(
       (text) => text.setPlaceholder("Orimora").setValue(this.plugin.settings.pullFolder).onChange(async (value) => {
         this.plugin.settings.pullFolder = value.trim().replace(/\/$/, "");
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian8.Setting(containerEl).setName("Pull collection").setDesc("Collection to pull from. Defaults to the Push default collection if left empty.").addDropdown((dropdown) => {
+    new import_obsidian8.Setting(containerEl).setName(t("settings.pullCollection.name")).setDesc(t("settings.pullCollection.desc")).addDropdown((dropdown) => {
       this.pullCollectionDropdown = dropdown;
-      dropdown.addOption("", "\u2014 same as Push collection \u2014");
+      dropdown.addOption("", t("dropdown.sameAsPush"));
       if (!this.populateCollectionDropdown(dropdown, this.plugin.settings.pullCollectionId)) {
         if (this.plugin.settings.pullCollectionId) {
           dropdown.addOption(
             this.plugin.settings.pullCollectionId,
-            `ID: ${this.plugin.settings.pullCollectionId.slice(0, 8)}\u2026 (connect to load names)`
+            t("dropdown.idFallback", { id: this.plugin.settings.pullCollectionId.slice(0, 8) })
           );
         }
       }
@@ -6849,24 +7117,22 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
         await this.plugin.saveSettings();
       });
     });
-    new import_obsidian8.Setting(containerEl).setName("Incremental pull (recommended)").setDesc(
-      "Fetch only documents changed since the last sync. Falls back to full ZIP on first run."
-    ).addButton(
-      (btn) => btn.setButtonText("Pull changes").setCta().onClick(async () => {
+    new import_obsidian8.Setting(containerEl).setName(t("settings.incremental.name")).setDesc(t("settings.incremental.desc")).addButton(
+      (btn) => btn.setButtonText(t("btn.pullChanges")).setCta().onClick(async () => {
         btn.setDisabled(true);
-        btn.setButtonText("Pulling\u2026");
+        btn.setButtonText(t("btn.pulling"));
         await this.plugin.pullCollection("selective");
         btn.setDisabled(false);
-        btn.setButtonText("Pull changes");
+        btn.setButtonText(t("btn.pullChanges"));
       })
     );
-    new import_obsidian8.Setting(containerEl).setName("Full ZIP snapshot").setDesc("Download the complete collection and overwrite all local files.").addButton(
-      (btn) => btn.setButtonText("Full pull").onClick(async () => {
+    new import_obsidian8.Setting(containerEl).setName(t("settings.fullZip.name")).setDesc(t("settings.fullZip.desc")).addButton(
+      (btn) => btn.setButtonText(t("btn.fullPull")).onClick(async () => {
         btn.setDisabled(true);
-        btn.setButtonText("Pulling\u2026");
+        btn.setButtonText(t("btn.pulling"));
         await this.plugin.pullCollection("zip");
         btn.setDisabled(false);
-        btn.setButtonText("Full pull");
+        btn.setButtonText(t("btn.fullPull"));
       })
     );
   }
@@ -6894,7 +7160,7 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
     await this.plugin.refreshCollections();
     const collections = this.plugin.cachedCollections;
     if (collections.length === 0) {
-      new import_obsidian8.Notice("Could not load collections.");
+      new import_obsidian8.Notice(t("notice.couldNotLoadCollections"));
       return;
     }
     if (this.collectionDropdown) {
@@ -6916,7 +7182,7 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
         this.plugin.settings.pullCollectionId
       );
     }
-    new import_obsidian8.Notice(`${collections.length} collection(s) loaded.`);
+    new import_obsidian8.Notice(t("notice.collectionsLoaded", { count: collections.length }));
   }
 };
 
@@ -6938,8 +7204,8 @@ var CollectionPickerModal = class extends import_obsidian9.Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.empty();
-    this.titleEl.setText("Select target collection");
-    new import_obsidian9.Setting(contentEl).setName("Collection").setDesc("Where should the document be pushed to?").addDropdown((dropdown) => {
+    this.titleEl.setText(t("picker.title"));
+    new import_obsidian9.Setting(contentEl).setName(t("picker.collection.name")).setDesc(t("picker.collection.desc")).addDropdown((dropdown) => {
       var _a2, _b2;
       for (const col of this.collections) {
         dropdown.addOption((_a2 = col.id) != null ? _a2 : "", (_b2 = col.name) != null ? _b2 : "");
@@ -6950,12 +7216,12 @@ var CollectionPickerModal = class extends import_obsidian9.Modal {
       });
     });
     new import_obsidian9.Setting(contentEl).addButton(
-      (btn) => btn.setButtonText("Push").setCta().onClick(() => {
+      (btn) => btn.setButtonText(t("btn.push")).setCta().onClick(() => {
         this.resolve(this.selectedId);
         this.close();
       })
     ).addButton(
-      (btn) => btn.setButtonText("Cancel").onClick(() => {
+      (btn) => btn.setButtonText(t("btn.cancel")).onClick(() => {
         this.resolve(null);
         this.close();
       })
@@ -7010,14 +7276,14 @@ var PullPickerModal = class extends import_obsidian10.Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.empty();
-    this.titleEl.setText("Pull from Orimora");
+    this.titleEl.setText(t("pullPicker.title"));
     if (this.jobs.size === 0) {
       contentEl.createEl("p", {
-        text: "No collections available. Connect and load collections in plugin settings first.",
+        text: t("pullPicker.noCollections"),
         cls: "setting-item-description"
       });
       new import_obsidian10.Setting(contentEl).addButton(
-        (btn) => btn.setButtonText("Close").onClick(() => {
+        (btn) => btn.setButtonText(t("btn.close")).onClick(() => {
           this.resolve(null);
           this.close();
         })
@@ -7025,11 +7291,11 @@ var PullPickerModal = class extends import_obsidian10.Modal {
       return;
     }
     contentEl.createEl("p", {
-      text: "Select collections to pull. The folder path shows where files will be written \u2014 auto-detected from existing synced files or the default pull folder from settings.",
+      text: t("pullPicker.intro"),
       cls: "setting-item-description"
     });
     for (const [id, job] of this.jobs) {
-      const setting = new import_obsidian10.Setting(contentEl).setName(job.name).setDesc(`Folder: ${job.folder || "(vault root)"}`).addToggle((toggle) => {
+      const setting = new import_obsidian10.Setting(contentEl).setName(job.name).setDesc(t("pullPicker.folderLabel", { folder: job.folder || t("pullPicker.vaultRoot") })).addToggle((toggle) => {
         toggle.setValue(job.enabled);
         toggle.onChange((v) => {
           const j = this.jobs.get(id);
@@ -7040,7 +7306,9 @@ var PullPickerModal = class extends import_obsidian10.Modal {
           const j = this.jobs.get(id);
           if (j) {
             j.folder = v.trim().replace(/\/$/, "");
-            setting.setDesc(`Folder: ${j.folder || "(vault root)"}`);
+            setting.setDesc(
+              t("pullPicker.folderLabel", { folder: j.folder || t("pullPicker.vaultRoot") })
+            );
           }
         });
         text.inputEl.style.width = "180px";
@@ -7048,12 +7316,12 @@ var PullPickerModal = class extends import_obsidian10.Modal {
     }
     contentEl.createEl("hr");
     new import_obsidian10.Setting(contentEl).addButton(
-      (btn) => btn.setButtonText("Pull selected").setCta().onClick(() => {
+      (btn) => btn.setButtonText(t("btn.pullSelected")).setCta().onClick(() => {
         const selected = [];
         for (const [id, job] of this.jobs) {
           if (!job.enabled) continue;
           if (!job.folder.trim() && job.folder !== "") {
-            new import_obsidian10.Notice(`Orimora: Folder path for "${job.name}" is required.`);
+            new import_obsidian10.Notice(t("notice.folderRequired", { name: job.name }));
             return;
           }
           selected.push({
@@ -7063,14 +7331,14 @@ var PullPickerModal = class extends import_obsidian10.Modal {
           });
         }
         if (selected.length === 0) {
-          new import_obsidian10.Notice("Orimora: No collections selected.");
+          new import_obsidian10.Notice(t("notice.noCollectionsSelected"));
           return;
         }
         this.resolve(selected);
         this.close();
       })
     ).addButton(
-      (btn) => btn.setButtonText("Cancel").onClick(() => {
+      (btn) => btn.setButtonText(t("btn.cancel")).onClick(() => {
         this.resolve(null);
         this.close();
       })
@@ -7134,7 +7402,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     }
     this.addCommand({
       id: "orimora-push-active-file",
-      name: "Push active file to Orimora",
+      name: t("cmd.pushActiveFile"),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== "md") return false;
@@ -7146,7 +7414,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     });
     this.addCommand({
       id: "orimora-push-folder",
-      name: "Push folder to Orimora",
+      name: t("cmd.pushFolder"),
       callback: () => {
         const file = this.app.workspace.getActiveFile();
         if (!file) return;
@@ -7158,34 +7426,30 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     });
     this.addCommand({
       id: "orimora-pull-collection",
-      name: "Pull collection from Orimora (ZIP snapshot)",
+      name: t("cmd.pullZip"),
       callback: () => void this.pullCollection("zip")
     });
     this.addCommand({
       id: "orimora-pull-selective",
-      name: "Pull changed documents from Orimora (incremental)",
+      name: t("cmd.pullSelective"),
       callback: () => void this.pullCollection("selective")
     });
     this.addCommand({
       id: "orimora-pull-with-picker",
-      name: "Pull from Orimora (select folders\u2026)",
+      name: t("cmd.pullPicker"),
       callback: () => void this.pullWithPicker()
     });
-    this.addRibbonIcon(
-      "download",
-      "Pull from Orimora (select folders\u2026)",
-      () => void this.pullWithPicker()
-    );
+    this.addRibbonIcon("download", t("cmd.pullPicker"), () => void this.pullWithPicker());
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, abstractFile) => {
         if (abstractFile instanceof import_obsidian11.TFile && abstractFile.extension === "md") {
           menu.addItem((item) => {
-            item.setTitle("Push to Orimora").setIcon("upload").onClick(() => void this.pushFileWithPicker(abstractFile));
+            item.setTitle(t("menu.pushFile")).setIcon("upload").onClick(() => void this.pushFileWithPicker(abstractFile));
           });
         }
         if (abstractFile instanceof import_obsidian11.TFolder) {
           menu.addItem((item) => {
-            item.setTitle("Push folder to Orimora").setIcon("folder-up").onClick(() => void this.pushFolderWithPicker(abstractFile));
+            item.setTitle(t("menu.pushFolder")).setIcon("folder-up").onClick(() => void this.pushFolderWithPicker(abstractFile));
           });
         }
       })
@@ -7196,7 +7460,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     this.setDriftStatus("not-linked");
     this.addCommand({
       id: "orimora-check-sync-state",
-      name: "Check Orimora sync state of active note",
+      name: t("cmd.checkSyncState"),
       callback: () => this.scheduleDriftCheck(0)
     });
     this.registerEvent(
@@ -7232,16 +7496,16 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     if (!el) return;
     const map = {
       "not-linked": { text: "", title: "", show: false },
-      checking: { text: "Orimora: \u2026", title: "Checking Orimora sync state\u2026", show: true },
-      "in-sync": { text: "Orimora \u2713", title: "Up to date with Orimora", show: true },
+      checking: { text: t("drift.checking.text"), title: t("drift.checking.title"), show: true },
+      "in-sync": { text: t("drift.inSync.text"), title: t("drift.inSync.title"), show: true },
       behind: {
-        text: "Orimora \u2193 newer",
-        title: "A newer version exists on Orimora \u2014 click to pull changes",
+        text: t("drift.behind.text"),
+        title: t("drift.behind.title"),
         show: true
       },
       error: {
-        text: "Orimora ?",
-        title: "Could not check Orimora (offline, or document not found)",
+        text: t("drift.error.text"),
+        title: t("drift.error.title"),
         show: true
       }
     };
@@ -7269,7 +7533,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
       await this.refreshCollections();
     }
     if (this.cachedCollections.length === 0) {
-      new import_obsidian11.Notice("Orimora: No collections available. Check URL and API key.");
+      new import_obsidian11.Notice(t("notice.noCollectionsAvailable"));
       return null;
     }
     return pickCollection(this.app, this.cachedCollections, "");
@@ -7284,20 +7548,18 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
       targetCollectionName
     } = this.settings;
     if (!orimoraUrl || !apiKey) {
-      new import_obsidian11.Notice("Orimora: Set URL and API key in Settings first.");
+      new import_obsidian11.Notice(t("notice.setUrlKeyFirst"));
       return;
     }
     const collectionId = pullCollectionId || targetCollectionId;
     if (!collectionId) {
-      new import_obsidian11.Notice(
-        "Orimora: No collection configured for pull. Set it in Settings \u2192 Pull Collection."
-      );
+      new import_obsidian11.Notice(t("notice.noPullCollection"));
       return;
     }
     const folder = pullFolder || "Orimora";
     const collectionName = targetCollectionName != null ? targetCollectionName : void 0;
-    const modeLabel = mode === "zip" ? "ZIP snapshot" : "incremental";
-    const notice = new import_obsidian11.Notice(`Orimora: Starting ${modeLabel} pull\u2026`, 0);
+    const modeLabel = mode === "zip" ? t("mode.zip") : t("mode.incremental");
+    const notice = new import_obsidian11.Notice(t("pull.starting", { mode: modeLabel }), 0);
     const lines = [];
     const pullOpts = {
       pullFolder: folder,
@@ -7309,7 +7571,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     };
     const onProgress = (msg) => {
       lines.push(msg);
-      notice.setMessage(`Orimora Pull (${modeLabel})
+      notice.setMessage(`${t("pull.heading", { mode: modeLabel })}
 ${lines.slice(-4).join("\n")}`);
     };
     try {
@@ -7319,7 +7581,13 @@ ${lines.slice(-4).join("\n")}`);
         onProgress
       );
       notice.hide();
-      const summary = `Orimora ${modeLabel} pull complete: ${result.written} written, ${result.skipped} skipped${result.errors.length ? `, ${result.errors.length} errors` : ""}.`;
+      const errors = result.errors.length > 0 ? t("pull.errorsSuffix", { count: result.errors.length }) : "";
+      const summary = t("pull.complete", {
+        mode: modeLabel,
+        written: result.written,
+        skipped: result.skipped,
+        errors
+      });
       new import_obsidian11.Notice(summary, 6e3);
       if (result.errors.length > 0) {
         logger.error("Pull errors", result.errors);
@@ -7327,7 +7595,7 @@ ${lines.slice(-4).join("\n")}`);
     } catch (err2) {
       notice.hide();
       const msg = err2 instanceof Error ? err2.message : String(err2);
-      new import_obsidian11.Notice(`Orimora ${modeLabel} pull failed: ${msg}`, 8e3);
+      new import_obsidian11.Notice(t("pull.failed", { mode: modeLabel, msg }), 8e3);
       logger.error("Pull failed", err2);
     }
   }
@@ -7335,22 +7603,22 @@ ${lines.slice(-4).join("\n")}`);
   async pullWithPicker() {
     const { orimoraUrl, apiKey, pullFolder, targetCollectionName } = this.settings;
     if (!orimoraUrl || !apiKey) {
-      new import_obsidian11.Notice("Orimora: Set URL and API key in Settings first.");
+      new import_obsidian11.Notice(t("notice.setUrlKeyFirst"));
       return;
     }
     if (this.cachedCollections.length === 0) {
-      new import_obsidian11.Notice("Orimora: Loading collections\u2026", 2e3);
+      new import_obsidian11.Notice(t("notice.loadingCollections"), 2e3);
       await this.refreshCollections();
     }
     if (this.cachedCollections.length === 0) {
-      new import_obsidian11.Notice("Orimora: No collections found. Check URL and API key.");
+      new import_obsidian11.Notice(t("notice.noCollectionsFound"));
       return;
     }
     const jobs = await pickPullJobs(this.app, this.cachedCollections, pullFolder || "Orimora");
     if (!jobs || jobs.length === 0) return;
-    const modeLabel = "incremental";
+    const modeLabel = t("mode.incremental");
     const notice = new import_obsidian11.Notice(
-      `Orimora: Starting ${modeLabel} pull for ${jobs.length} collection(s)\u2026`,
+      t("pull.startingMulti", { mode: modeLabel, count: jobs.length }),
       0
     );
     const allLines = [];
@@ -7366,8 +7634,10 @@ ${lines.slice(-4).join("\n")}`);
       };
       const onProgress = (msg) => {
         allLines.push(msg);
-        notice.setMessage(`Orimora Pull (${modeLabel})
-${allLines.slice(-5).join("\n")}`);
+        notice.setMessage(
+          `${t("pull.heading", { mode: modeLabel })}
+${allLines.slice(-5).join("\n")}`
+        );
       };
       try {
         const result = await pullCollectionSelective(
@@ -7375,15 +7645,21 @@ ${allLines.slice(-5).join("\n")}`);
           { ...pullOpts, fallbackToZip: true },
           onProgress
         );
+        const errors = result.errors.length > 0 ? t("pull.errorsSuffix", { count: result.errors.length }) : "";
         allLines.push(
-          `\u2713 ${job.collectionName}: ${result.written} written, ${result.skipped} skipped` + (result.errors.length ? `, ${result.errors.length} errors` : "")
+          t("pull.lineOk", {
+            name: job.collectionName,
+            written: result.written,
+            skipped: result.skipped,
+            errors
+          })
         );
         if (result.errors.length > 0) {
           logger.error(`Pull errors for "${job.collectionName}"`, result.errors);
         }
       } catch (err2) {
         const msg = err2 instanceof Error ? err2.message : String(err2);
-        allLines.push(`\u2717 ${job.collectionName}: ${msg}`);
+        allLines.push(t("pull.lineFail", { name: job.collectionName, msg }));
         logger.error(`Pull failed for "${job.collectionName}"`, err2);
       }
     }
