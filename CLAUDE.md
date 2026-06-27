@@ -1,13 +1,22 @@
 # Obsidian-Integration (`obsidian-orimora`)
 
-> Gilt für `obsidian/**`. Übersetzt aus `.cursor/rules/obsidian-sync.mdc`.
+> Gilt für `orimora-obsidian-plugin/**`. Übersetzt aus `.cursor/rules/obsidian-sync.mdc`.
 
 ## Identität
 
 - **Plugin-ID:** `obsidian-orimora` (Vault-Ordner `.obsidian/plugins/obsidian-orimora/`).
-- Ordner `obsidian/` ist **nur** Teil des Orimora-Monorepos — **kein** separates Repo,
-  **kein** `git init` hier, **nicht** mit Drittanbieter-Plugins verwechseln.
-- One-Way Push: Obsidian → Orimora.
+- **Eigenständiges Git-Repo:** `Orimora-app/orimora-obsidian-plugin` (Branch-Flow `dev` →
+  `main`). Orimora ist **kein** Monorepo — jedes Teilprojekt ist ein **separates** Repo unter
+  der GitHub-Org `Orimora-app`:
+    - App + Docs → `orimora` (Ordner `Orimora-App/`)
+    - Homepage → `orimora-homepage`
+    - WordPress-Importer → `orimora-wordpress-importer`
+    - Kirby-Importer → `orimora-kirby-importer`
+    - n8n-Node → `n8n-nodes-orimora`
+    - Obsidian-Plugin → `orimora-obsidian-plugin` (dieses Repo)
+  Der lokale Ordner `Orimora/` ist nur eine Sammel-Ablage (selbst kein Repo). Push immer ins
+  jeweilige Projekt-Repo, **nicht** ins App-Repo. Nicht mit Drittanbieter-Plugins verwechseln.
+- One-Way Push (Sync-Feature): Obsidian → Orimora.
 
 ## Architektur
 
