@@ -2267,9 +2267,9 @@ npm-run-path@^4.0.1:
     path-key "^3.0.0"
 
 obsidian@latest:
-  version "1.12.3"
-  resolved "https://registry.yarnpkg.com/obsidian/-/obsidian-1.12.3.tgz#5307fe4c36d6b3d554fd0d4e4732f756a7e1d1cd"
-  integrity sha512-HxWqe763dOqzXjnNiHmAJTRERN8KILBSqxDSEqbeSr7W8R8Jxezzbca+nz1LiiqXnMpM8lV2jzAezw3CZ4xNUw==
+  version "1.13.1"
+  resolved "https://registry.yarnpkg.com/obsidian/-/obsidian-1.13.1.tgz#3dc280d49e8391a0e2958ca90ee71a6d45fd14d6"
+  integrity sha512-qtTEA2pmhJzhuhJqzbBFRYhpIOqvW+krDYjtFynv66KbxBbumHBlsJfWw3I4jtnK/6fZwbQhCrmmDdRwXmX56w==
   dependencies:
     "@types/codemirror" "5.60.8"
     moment "2.29.4"
