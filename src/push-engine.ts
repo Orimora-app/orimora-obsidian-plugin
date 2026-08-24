@@ -1,5 +1,6 @@
 import { App, Notice, TFile, TFolder } from 'obsidian';
 import { OrimoraClient } from './orimora-client';
+import { LossyMarkdownReplaceError } from './orimora-api/api-base';
 import { OrimoraSettings } from './settings';
 import { syncDocument, syncFolder } from './sync';
 import type { SyncOptions } from './sync';
@@ -63,7 +64,13 @@ export class PushEngine {
       }
     } catch (e) {
       notice.hide();
-      new Notice(t('push.failed', { msg: getErrorMessage(e) }), 8000);
+      if (e instanceof LossyMarkdownReplaceError) {
+        // Not a failure to fix by retrying — the server protected content that
+        // a Markdown push cannot carry.
+        new Notice(t('push.lossyBlocked', { types: e.types.join(', ') }), 12000);
+      } else {
+        new Notice(t('push.failed', { msg: getErrorMessage(e) }), 8000);
+      }
       logger.error('pushFile error', e);
     }
   }

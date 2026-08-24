@@ -8,6 +8,21 @@ import type {
 
 export type { Collection, Document, AttachmentsCreate200Data };
 
+/**
+ * The server refused a Markdown body replace because the document holds
+ * content our Markdown dialect cannot carry (callouts, formulas, comment
+ * anchors, mentions, embeds). Pushing anyway would delete it, so this is
+ * surfaced instead of being swallowed into a generic `null`.
+ */
+export class LossyMarkdownReplaceError extends Error {
+	readonly types: string[];
+	constructor(types: string[]) {
+		super(`Document holds content Markdown cannot represent: ${types.join(', ') || 'unknown'}`);
+		this.name = 'LossyMarkdownReplaceError';
+		this.types = types;
+	}
+}
+
 const defaultFetchTransport: Transport = async (url, init) => {
   const res = await fetch(url, {
     method: init.method,
@@ -169,16 +184,22 @@ export abstract class OrimoraApiBase implements IOrimoraApi {
     publish: boolean;
     tags?: string[];
   }): Promise<Document | null> {
-    const { status, json } = await this.requestJson<{ data?: Document }>(
-      'PATCH',
-      `/api/v1/documents/${encodeURIComponent(params.id)}`,
-      {
-        title: params.title,
-        text: params.text,
-        published: params.publish,
-        ...(params.tags !== undefined ? { tags: params.tags } : {}),
-      }
-    );
+    const { status, json } = await this.requestJson<{
+      data?: Document;
+      code?: string;
+      unsupportedInMarkdown?: string[];
+    }>('PATCH', `/api/v1/documents/${encodeURIComponent(params.id)}`, {
+      title: params.title,
+      text: params.text,
+      published: params.publish,
+      ...(params.tags !== undefined ? { tags: params.tags } : {}),
+    });
+    // 409 with this code means the push WOULD have destroyed content — report
+    // it instead of returning null (which the caller turns into a generic
+    // "Update failed" with no reason).
+    if (status === 409 && json?.code === 'LOSSY_MARKDOWN_REPLACE') {
+      throw new LossyMarkdownReplaceError(json.unsupportedInMarkdown ?? []);
+    }
     if (status !== 200 || !json?.data) return null;
     return json.data as Document;
   }

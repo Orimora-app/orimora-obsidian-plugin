@@ -146,6 +146,7 @@ const de: Record<TranslationKey, string> = {
   // Push-Engine
   'push.pushing': 'Pushe „{name}“…',
   'push.ok': '✓ „{name}“ gepusht',
+  'push.lossyBlocked': 'Orimora hat den Push abgelehnt: Das Dokument enthält Inhalte, die Markdown nicht abbilden kann ({types}) — ein Push würde sie löschen. Bearbeite dieses Dokument stattdessen in Orimora.',
   'push.failed': '✗ Push fehlgeschlagen: {msg}',
   'push.folderHeading': 'Pushe {name}…',
   'push.summaryOk': '✓ {count} Datei(en) erfolgreich gepusht',
