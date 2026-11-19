@@ -144,7 +144,8 @@ const en = {
   // Push engine
   'push.pushing': 'Pushing "{name}"…',
   'push.ok': '✓ "{name}" pushed',
-  'push.lossyBlocked': 'Orimora refused this push: the document contains content Markdown cannot represent ({types}), and pushing would delete it. Edit this document in Orimora instead.',
+  'push.lossyBlocked':
+    'Orimora refused this push: the document contains content Markdown cannot represent ({types}), and pushing would delete it. Edit this document in Orimora instead.',
   'push.failed': '✗ Push failed: {msg}',
   'push.folderHeading': 'Pushing {name}…',
   'push.summaryOk': '✓ {count} file(s) successfully pushed',

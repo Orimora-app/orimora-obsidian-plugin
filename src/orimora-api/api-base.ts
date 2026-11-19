@@ -15,12 +15,12 @@ export type { Collection, Document, AttachmentsCreate200Data };
  * surfaced instead of being swallowed into a generic `null`.
  */
 export class LossyMarkdownReplaceError extends Error {
-	readonly types: string[];
-	constructor(types: string[]) {
-		super(`Document holds content Markdown cannot represent: ${types.join(', ') || 'unknown'}`);
-		this.name = 'LossyMarkdownReplaceError';
-		this.types = types;
-	}
+  readonly types: string[];
+  constructor(types: string[]) {
+    super(`Document holds content Markdown cannot represent: ${types.join(', ') || 'unknown'}`);
+    this.name = 'LossyMarkdownReplaceError';
+    this.types = types;
+  }
 }
 
 const defaultFetchTransport: Transport = async (url, init) => {

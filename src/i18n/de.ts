@@ -73,10 +73,10 @@ const de: Record<TranslationKey, string> = {
   'settings.test.name': 'Verbindung testen',
   'settings.test.desc': 'API-Key prüfen und Collections laden',
   'settings.defaultCollection.name': 'Standard-Collection',
-  'settings.defaultCollection.desc':
-    'Dokumente werden standardmäßig in diese Collection gepusht',
+  'settings.defaultCollection.desc': 'Dokumente werden standardmäßig in diese Collection gepusht',
   'settings.removeToc.name': 'Inhaltsverzeichnis entfernen',
-  'settings.removeToc.desc': 'TOC-Blöcke (Listen von [[#abschnitt]]-Links) vor dem Pushen entfernen',
+  'settings.removeToc.desc':
+    'TOC-Blöcke (Listen von [[#abschnitt]]-Links) vor dem Pushen entfernen',
   'settings.metadataBlock.name': 'Frontmatter als Metadaten-Block synchronisieren',
   'settings.metadataBlock.desc':
     'Nicht-Tag-Frontmatter beim Pushen in eine „## Metadaten“-Tabelle (mit verweise als Links) am Dokumentanfang projizieren und beim Pull wieder entfernen. Wenn aus, wird Frontmatter beim Pushen verworfen.',
@@ -146,7 +146,8 @@ const de: Record<TranslationKey, string> = {
   // Push-Engine
   'push.pushing': 'Pushe „{name}“…',
   'push.ok': '✓ „{name}“ gepusht',
-  'push.lossyBlocked': 'Orimora hat den Push abgelehnt: Das Dokument enthält Inhalte, die Markdown nicht abbilden kann ({types}) — ein Push würde sie löschen. Bearbeite dieses Dokument stattdessen in Orimora.',
+  'push.lossyBlocked':
+    'Orimora hat den Push abgelehnt: Das Dokument enthält Inhalte, die Markdown nicht abbilden kann ({types}) — ein Push würde sie löschen. Bearbeite dieses Dokument stattdessen in Orimora.',
   'push.failed': '✗ Push fehlgeschlagen: {msg}',
   'push.folderHeading': 'Pushe {name}…',
   'push.summaryOk': '✓ {count} Datei(en) erfolgreich gepusht',

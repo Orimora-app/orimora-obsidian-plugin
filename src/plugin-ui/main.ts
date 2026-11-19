@@ -299,10 +299,7 @@ export default class OrimoraPlugin extends Plugin {
     if (!jobs || jobs.length === 0) return;
 
     const modeLabel = t('mode.incremental');
-    const notice = new Notice(
-      t('pull.startingMulti', { mode: modeLabel, count: jobs.length }),
-      0
-    );
+    const notice = new Notice(t('pull.startingMulti', { mode: modeLabel, count: jobs.length }), 0);
     const allLines: string[] = [];
 
     for (const job of jobs) {
