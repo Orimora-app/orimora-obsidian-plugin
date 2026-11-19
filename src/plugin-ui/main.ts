@@ -18,7 +18,7 @@ import { logger } from '../utils/logger';
 import { t } from '../i18n';
 
 export default class OrimoraPlugin extends Plugin {
-  settings: OrimoraSettings = DEFAULT_SETTINGS;
+  override settings: OrimoraSettings = DEFAULT_SETTINGS;
   client!: OrimoraClient;
   cachedCollections: Collection[] = [];
   private engine!: PushEngine;
