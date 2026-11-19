@@ -34,6 +34,13 @@ var import_obsidian11 = require("obsidian");
 var import_obsidian = require("obsidian");
 
 // src/orimora-api/api-base.ts
+var LossyMarkdownReplaceError = class extends Error {
+  constructor(types) {
+    super(`Document holds content Markdown cannot represent: ${types.join(", ") || "unknown"}`);
+    this.name = "LossyMarkdownReplaceError";
+    this.types = types;
+  }
+};
 var defaultFetchTransport = async (url, init) => {
   const res = await fetch(url, {
     method: init.method,
@@ -147,16 +154,16 @@ var OrimoraApiBase = class {
     return json.data;
   }
   async updateDocument(params) {
-    const { status, json } = await this.requestJson(
-      "PATCH",
-      `/api/v1/documents/${encodeURIComponent(params.id)}`,
-      {
-        title: params.title,
-        text: params.text,
-        published: params.publish,
-        ...params.tags !== void 0 ? { tags: params.tags } : {}
-      }
-    );
+    var _a2;
+    const { status, json } = await this.requestJson("PATCH", `/api/v1/documents/${encodeURIComponent(params.id)}`, {
+      title: params.title,
+      text: params.text,
+      published: params.publish,
+      ...params.tags !== void 0 ? { tags: params.tags } : {}
+    });
+    if (status === 409 && (json == null ? void 0 : json.code) === "LOSSY_MARKDOWN_REPLACE") {
+      throw new LossyMarkdownReplaceError((_a2 = json.unsupportedInMarkdown) != null ? _a2 : []);
+    }
     if (status !== 200 || !(json == null ? void 0 : json.data)) return null;
     return json.data;
   }
@@ -1433,6 +1440,7 @@ var en = {
   // Push engine
   "push.pushing": 'Pushing "{name}"\u2026',
   "push.ok": '\u2713 "{name}" pushed',
+  "push.lossyBlocked": "Orimora refused this push: the document contains content Markdown cannot represent ({types}), and pushing would delete it. Edit this document in Orimora instead.",
   "push.failed": "\u2717 Push failed: {msg}",
   "push.folderHeading": "Pushing {name}\u2026",
   "push.summaryOk": "\u2713 {count} file(s) successfully pushed",
@@ -1557,6 +1565,7 @@ var de = {
   // Push-Engine
   "push.pushing": "Pushe \u201E{name}\u201C\u2026",
   "push.ok": "\u2713 \u201E{name}\u201C gepusht",
+  "push.lossyBlocked": "Orimora hat den Push abgelehnt: Das Dokument enth\xE4lt Inhalte, die Markdown nicht abbilden kann ({types}) \u2014 ein Push w\xFCrde sie l\xF6schen. Bearbeite dieses Dokument stattdessen in Orimora.",
   "push.failed": "\u2717 Push fehlgeschlagen: {msg}",
   "push.folderHeading": "Pushe {name}\u2026",
   "push.summaryOk": "\u2713 {count} Datei(en) erfolgreich gepusht",
@@ -1799,7 +1808,11 @@ var PushEngine = class {
       }
     } catch (e) {
       notice.hide();
-      new import_obsidian5.Notice(t("push.failed", { msg: getErrorMessage(e) }), 8e3);
+      if (e instanceof LossyMarkdownReplaceError) {
+        new import_obsidian5.Notice(t("push.lossyBlocked", { types: e.types.join(", ") }), 12e3);
+      } else {
+        new import_obsidian5.Notice(t("push.failed", { msg: getErrorMessage(e) }), 8e3);
+      }
       logger.error("pushFile error", e);
     }
   }
@@ -2049,6 +2062,7 @@ var ec = [
   "stream finished",
   "no stream handler",
   ,
+  // determined by compression function
   "no callback",
   "invalid UTF-8 data",
   "extra field too long",
@@ -2349,14 +2363,28 @@ var slzh = function(d, b) {
   return b + 30 + b2(d, b + 26) + b2(d, b + 28);
 };
 var zh = function(d, b, z) {
-  var fnl = b2(d, b + 28), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl, bs = b4(d, b + 20);
-  var _a2 = z && bs == 4294967295 ? z64e(d, es) : [bs, b4(d, b + 24), b4(d, b + 42)], sc = _a2[0], su = _a2[1], off = _a2[2];
-  return [b2(d, b + 10), sc, su, fn, es + b2(d, b + 30) + b2(d, b + 32), off];
+  var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl;
+  var _a2 = z64hs(d, es, efl, z, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a2[0], su = _a2[1], off = _a2[2];
+  return [b2(d, b + 10), sc, su, fn, es + efl + b2(d, b + 32), off];
 };
-var z64e = function(d, b) {
-  for (; b2(d, b) != 1; b += 4 + b2(d, b + 2))
-    ;
-  return [b8(d, b + 12), b8(d, b + 4), b8(d, b + 20)];
+var z64hs = function(d, b, l, z, sc, su, off) {
+  var nsc = sc == 4294967295, nsu = su == 4294967295, noff = off == 4294967295, e = b + l;
+  var nf = nsc + nsu + noff;
+  if (z && nf) {
+    for (; b + 4 < e; b += 4 + b2(d, b + 2)) {
+      if (b2(d, b) == 1) {
+        return [
+          nsc ? b8(d, b + 4 + 8 * nsu) : sc,
+          nsu ? b8(d, b + 4) : su,
+          noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
+          1
+        ];
+      }
+    }
+    if (z < 2)
+      err(13);
+  }
+  return [sc, su, off, 0];
 };
 var mt = typeof queueMicrotask == "function" ? queueMicrotask : typeof setTimeout == "function" ? setTimeout : function(fn) {
   fn();
@@ -2392,7 +2420,7 @@ function unzip(data, opts, cb) {
   if (lft) {
     var c = lft;
     var o = b4(data, e + 16);
-    var z = o == 4294967295 || c == 65535;
+    var z = b4(data, e - 20) == 117853008;
     if (z) {
       var ze = b4(data, e - 12);
       z = b4(data, ze) == 101075792;
@@ -7617,10 +7645,7 @@ ${lines.slice(-4).join("\n")}`);
     const jobs = await pickPullJobs(this.app, this.cachedCollections, pullFolder || "Orimora");
     if (!jobs || jobs.length === 0) return;
     const modeLabel = t("mode.incremental");
-    const notice = new import_obsidian11.Notice(
-      t("pull.startingMulti", { mode: modeLabel, count: jobs.length }),
-      0
-    );
+    const notice = new import_obsidian11.Notice(t("pull.startingMulti", { mode: modeLabel, count: jobs.length }), 0);
     const allLines = [];
     for (const job of jobs) {
       const collectionName = job.collectionName || targetCollectionName || void 0;

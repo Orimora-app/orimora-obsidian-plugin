@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [1.9.1] – 2026-11-19
 
 - **Push refusals are explained:** when the server refuses a push because replacing the document would lose content the Markdown form cannot carry, the plugin now shows that reason instead of a generic failure.
 
