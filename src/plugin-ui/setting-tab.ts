@@ -23,7 +23,7 @@ export class OrimoraSettingTab extends PluginSettingTab {
 
     const storage = describeApiKeyStorage(getSecretStore(this.app));
     const secure = storage.mode !== 'plaintext';
-    const securityNotice = containerEl.createEl('div', {
+    const securityNotice = containerEl.createDiv({
       cls: secure ? ['orimora-notice', 'orimora-notice-secure'] : 'orimora-notice',
     });
     securityNotice.createEl('strong', {
@@ -35,7 +35,7 @@ export class OrimoraSettingTab extends PluginSettingTab {
     });
     securityNotice.appendText(t(`sec.msg.${storage.mode}`));
 
-    const httpWarningEl = containerEl.createEl('div', {
+    const httpWarningEl = containerEl.createDiv({
       cls: ['orimora-notice', 'orimora-notice-insecure'],
     });
 
@@ -231,11 +231,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
     while (selectEl.options.length > 1) selectEl.remove(1);
     for (const col of collections) {
       if (!col.id) continue;
-      const opt = document.createElement('option');
-      opt.value = col.id;
-      opt.text = col.name ?? col.id;
+      const opt = selectEl.createEl('option', { value: col.id, text: col.name ?? col.id });
       opt.selected = col.id === selectedId;
-      selectEl.appendChild(opt);
     }
     return true;
   }
