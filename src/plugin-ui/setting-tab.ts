@@ -149,11 +149,10 @@ export class OrimoraSettingTab extends PluginSettingTab {
       );
 
     // ── Pull ─────────────────────────────────────────────────────────────────
-    containerEl.createEl('h3', { text: t('settings.pullSection.title') });
-    containerEl.createEl('p', {
-      text: t('settings.pullSection.desc'),
-      cls: 'setting-item-description',
-    });
+    new Setting(containerEl)
+      .setName(t('settings.pullSection.title'))
+      .setDesc(t('settings.pullSection.desc'))
+      .setHeading();
 
     new Setting(containerEl)
       .setName(t('settings.pullFolder.name'))
