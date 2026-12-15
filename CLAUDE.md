@@ -18,7 +18,7 @@
   - Obsidian-Plugin → `orimora-obsidian-plugin` (dieses Repo)
     Der lokale Ordner `Orimora/` ist nur eine Sammel-Ablage (selbst kein Repo). Push immer ins
     jeweilige Projekt-Repo, **nicht** ins App-Repo. Nicht mit Drittanbieter-Plugins verwechseln.
-- One-Way Push (Sync-Feature): Obsidian → Orimora.
+- Push (Obsidian → Orimora) und manueller Pull (Orimora → Vault), siehe „Kein automatischer 2-Way Sync“.
 
 ## Architektur
 
@@ -56,6 +56,9 @@ orimora_last_synced: <iso>
   für Nicht-Browser-Kontexte (Tests). Kein eigener Sprach-Schalter — folgt der App.
 - Platzhalter im Format `{name}`, gefüllt via `t(key, { name })`.
 
-## Kein 2-Way Sync
+## Kein automatischer 2-Way Sync
 
-Nur Obsidian → App; kein Polling/Webhook zurück ins Vault.
+Push (Obsidian → Orimora) und Pull (Orimora → Vault: ZIP-Snapshot oder inkrementell) werden
+beide nur vom Nutzer ausgelöst. Es gibt kein Hintergrund-Polling, keinen Webhook und kein
+automatisches Zusammenführen; die Drift-Anzeige in der Statusleiste liest nur den Stand der
+aktiven Notiz und schreibt nichts.
