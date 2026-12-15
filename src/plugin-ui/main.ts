@@ -36,7 +36,7 @@ export default class OrimoraPlugin extends Plugin {
     }
 
     this.addCommand({
-      id: 'orimora-push-active-file',
+      id: 'push-active-file',
       name: t('cmd.pushActiveFile'),
       checkCallback: (checking: boolean) => {
         const file = this.app.workspace.getActiveFile();
@@ -49,7 +49,7 @@ export default class OrimoraPlugin extends Plugin {
     });
 
     this.addCommand({
-      id: 'orimora-push-folder',
+      id: 'push-folder',
       name: t('cmd.pushFolder'),
       callback: () => {
         const file = this.app.workspace.getActiveFile();
@@ -62,19 +62,19 @@ export default class OrimoraPlugin extends Plugin {
     });
 
     this.addCommand({
-      id: 'orimora-pull-collection',
+      id: 'pull-collection',
       name: t('cmd.pullZip'),
       callback: () => void this.pullCollection('zip'),
     });
 
     this.addCommand({
-      id: 'orimora-pull-selective',
+      id: 'pull-selective',
       name: t('cmd.pullSelective'),
       callback: () => void this.pullCollection('selective'),
     });
 
     this.addCommand({
-      id: 'orimora-pull-with-picker',
+      id: 'pull-with-picker',
       name: t('cmd.pullPicker'),
       callback: () => void this.pullWithPicker(),
     });
@@ -113,7 +113,7 @@ export default class OrimoraPlugin extends Plugin {
     this.setDriftStatus('not-linked');
 
     this.addCommand({
-      id: 'orimora-check-sync-state',
+      id: 'check-sync-state',
       name: t('cmd.checkSyncState'),
       callback: () => this.scheduleDriftCheck(0),
     });
