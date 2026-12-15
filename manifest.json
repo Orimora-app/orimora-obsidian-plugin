@@ -2,7 +2,7 @@
   "id": "orimora",
   "name": "Orimora",
   "version": "1.9.1",
-  "minAppVersion": "1.0.0",
+  "minAppVersion": "1.8.7",
   "description": "Push notes and folders to an Orimora knowledge base and pull collections back.",
   "author": "Orimora",
   "isDesktopOnly": true
