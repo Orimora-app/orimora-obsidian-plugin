@@ -23,10 +23,9 @@ export class OrimoraSettingTab extends PluginSettingTab {
 
     const storage = describeApiKeyStorage(getSecretStore(this.app));
     const secure = storage.mode !== 'plaintext';
-    const securityNotice = containerEl.createEl('div', { cls: 'callout' });
-    securityNotice.style.cssText = secure
-      ? 'background:var(--background-modifier-success-hover, var(--background-modifier-success));border-left:3px solid var(--color-green);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;'
-      : 'background:var(--background-modifier-error-hover);border-left:3px solid var(--color-orange);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;';
+    const securityNotice = containerEl.createEl('div', {
+      cls: secure ? ['orimora-notice', 'orimora-notice-secure'] : 'orimora-notice',
+    });
     securityNotice.createEl('strong', {
       text: secure
         ? storage.mode === 'native'
@@ -36,9 +35,9 @@ export class OrimoraSettingTab extends PluginSettingTab {
     });
     securityNotice.appendText(t(`sec.msg.${storage.mode}`));
 
-    const httpWarningEl = containerEl.createEl('div');
-    httpWarningEl.style.cssText =
-      'background:var(--background-modifier-error-hover);border-left:3px solid var(--color-red);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;display:none;';
+    const httpWarningEl = containerEl.createEl('div', {
+      cls: ['orimora-notice', 'orimora-notice-insecure'],
+    });
 
     const updateHttpWarning = (url: string) => {
       const message = httpWarningFor(url);
@@ -46,10 +45,8 @@ export class OrimoraSettingTab extends PluginSettingTab {
         httpWarningEl.empty();
         httpWarningEl.createEl('strong', { text: t('sec.label.insecure') });
         httpWarningEl.appendText(t('warn.http'));
-        httpWarningEl.style.display = '';
-      } else {
-        httpWarningEl.style.display = 'none';
       }
+      httpWarningEl.toggle(message !== null);
     };
     updateHttpWarning(this.plugin.settings.orimoraUrl);
 

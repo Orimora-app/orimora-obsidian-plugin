@@ -46,6 +46,7 @@ const context = await esbuild.context({
 if (prod) {
   await context.rebuild();
   copyFileSync('manifest.json', 'dist/manifest.json');
+  copyFileSync('styles.css', 'dist/styles.css');
   process.exit(0);
 } else {
   await context.watch();

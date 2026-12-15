@@ -120,7 +120,7 @@ class PullPickerModal extends Modal {
                 );
               }
             });
-          text.inputEl.style.width = '180px';
+          text.inputEl.addClass('orimora-pull-folder-input');
         });
     }
 
