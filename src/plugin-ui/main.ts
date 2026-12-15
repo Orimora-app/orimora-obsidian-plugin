@@ -23,7 +23,7 @@ export default class OrimoraPlugin extends Plugin {
   cachedCollections: Collection[] = [];
   private engine!: PushEngine;
   private driftStatusEl: HTMLElement | null = null;
-  private driftTimer: ReturnType<typeof setTimeout> | null = null;
+  private driftTimer: number | null = null;
 
   override async onload(): Promise<void> {
     await this.loadSettings();
@@ -109,7 +109,8 @@ export default class OrimoraPlugin extends Plugin {
     // (debounced) and via a command; click runs an incremental pull.
     this.driftStatusEl = this.addStatusBarItem();
     this.driftStatusEl.addClass('orimora-drift-status');
-    this.driftStatusEl.addEventListener('click', () => void this.pullCollection('selective'));
+    this.registerDomEvent(this.driftStatusEl, 'click', () => void this.pullCollection('selective'));
+    this.register(() => this.clearDriftTimer());
     this.setDriftStatus('not-linked');
 
     this.addCommand({
@@ -127,8 +128,17 @@ export default class OrimoraPlugin extends Plugin {
 
   /** Debounced trigger for the active-note drift check. */
   private scheduleDriftCheck(delayMs = 400): void {
-    if (this.driftTimer) clearTimeout(this.driftTimer);
-    this.driftTimer = setTimeout(() => void this.refreshDriftStatus(), delayMs);
+    this.clearDriftTimer();
+    this.driftTimer = window.setTimeout(() => {
+      this.driftTimer = null;
+      void this.refreshDriftStatus();
+    }, delayMs);
+  }
+
+  private clearDriftTimer(): void {
+    if (this.driftTimer === null) return;
+    window.clearTimeout(this.driftTimer);
+    this.driftTimer = null;
   }
 
   /** Fetches the active note's remote state and updates the status bar. */
