@@ -1,4 +1,4 @@
-# Anforderungsdokument: Obsidian ↔ Orimora (Plugin `obsidian-orimora`)
+# Anforderungsdokument: Obsidian ↔ Orimora (Plugin `orimora`)
 
 **Version:** 0.3
 **Datum:** 2026-02-20
@@ -179,7 +179,7 @@ Echte Zwei-Wege-Sync ist überentwickelt und fehleranfällig:
 | NF-08 | **Store-Konformität:** `manifest.json` enthält alle Pflichtfelder: `id`, `name`, `version`, `minAppVersion`, `description`, `author`, `authorUrl`, `isDesktopOnly`                                                                                                                             |
 | NF-09 | **Store-Konformität:** `README.md` mit Beschreibung, Voraussetzungen, Konfigurationsanleitung und Screenshots                                                                                                                                                                                  |
 | NF-10 | **Store-Konformität:** Lizenz-Datei (MIT) im Repository-Root                                                                                                                                                                                                                                   |
-| NF-11 | **Store-Konformität:** Plugin-ID ist eindeutig in kebab-case (z.B. `obsidian-orimora`)                                                                                                                                                                                                         |
+| NF-11 | **Store-Konformität:** Plugin-ID ist eindeutig in kebab-case (z.B. `orimora`)                                                                                                                                                                                                                  |
 | NF-12 | **Orimora-Web-Repo / Agenten:** Für die Entwicklung der Orimora-Codebasis ist in der IDE ein **MCP-Server-Setup** vorgesehen (mindestens Svelte-MCP für Komponenten; weitere Server nach Bedarf), damit KI-gestützte Änderungen gegen offizielle Svelte-5-/Projektregeln geprüft werden können |
 
 ---
@@ -187,7 +187,7 @@ Echte Zwei-Wege-Sync ist überentwickelt und fehleranfällig:
 ## 5. Technische Architektur (Überblick)
 
 ```
-obsidian-orimora/
+orimora/
 ├── src/
 │   ├── main.ts               # Plugin-Einstiegspunkt, Obsidian Plugin-Klasse
 │   ├── settings.ts           # Plugin-Settings (API-Key, URL, Ziel-Collection)

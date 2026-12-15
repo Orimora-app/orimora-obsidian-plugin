@@ -1,14 +1,14 @@
 /**
  * Tiny structured logger for the Orimora plugin.
  *
- * - Always prefixes with `[obsidian-orimora]` so users can grep the console.
+ * - Always prefixes with `[orimora]` so users can grep the console.
  * - Only `info`/`warn`/`error` are exposed (no `log`/`debug`) — the project
  *   rules forbid `console.log` in production.
  * - `error()` accepts an unknown context object that is rendered with
  *   `JSON.stringify` when possible to keep the console readable.
  */
 
-const PREFIX = '[obsidian-orimora]';
+const PREFIX = '[orimora]';
 
 function safeStringify(value: unknown): string {
   if (value instanceof Error) {

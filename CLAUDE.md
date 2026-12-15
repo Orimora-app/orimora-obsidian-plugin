@@ -1,10 +1,12 @@
-# Obsidian-Integration (`obsidian-orimora`)
+# Obsidian-Integration (`orimora`)
 
 > Gilt für `orimora-obsidian-plugin/**`. Übersetzt aus `.cursor/rules/obsidian-sync.mdc`.
 
 ## Identität
 
-- **Plugin-ID:** `obsidian-orimora` (Vault-Ordner `.obsidian/plugins/obsidian-orimora/`).
+- **Plugin-ID:** `orimora` (Vault-Ordner `.obsidian/plugins/orimora/`). Bis 1.9.1 hieß sie
+  `obsidian-orimora`; die ID darf laut Community-Verzeichnis kein „obsidian“ enthalten und ist
+  nach Veröffentlichung nicht mehr änderbar.
 - **Eigenständiges Git-Repo:** `Orimora-app/orimora-obsidian-plugin` (Branch-Flow `dev` →
   `main`). Orimora ist **kein** Monorepo — jedes Teilprojekt ist ein **separates** Repo unter
   der GitHub-Org `Orimora-app`:
