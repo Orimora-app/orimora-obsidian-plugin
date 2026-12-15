@@ -108,7 +108,7 @@ export default class OrimoraPlugin extends Plugin {
     // counterpart is newer than the local copy. Re-checks on note switch
     // (debounced) and via a command; click runs an incremental pull.
     this.driftStatusEl = this.addStatusBarItem();
-    this.driftStatusEl.style.cursor = 'pointer';
+    this.driftStatusEl.addClass('orimora-drift-status');
     this.driftStatusEl.addEventListener('click', () => void this.pullCollection('selective'));
     this.setDriftStatus('not-linked');
 
@@ -170,7 +170,7 @@ export default class OrimoraPlugin extends Plugin {
     el.setText(cfg.text);
     el.setAttribute('aria-label', cfg.title);
     el.title = cfg.title;
-    el.style.display = cfg.show ? '' : 'none';
+    el.toggle(cfg.show);
   }
 
   async pushFileWithPicker(file: TFile): Promise<void> {

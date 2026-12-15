@@ -1,0 +1,88 @@
+/* Settings tab: storage / connection notices */
+.orimora-notice {
+  padding: var(--size-4-2) var(--size-4-3);
+  margin-bottom: var(--size-4-4);
+  border-radius: var(--radius-s);
+  border-left: 3px solid var(--color-orange);
+  background: var(--background-modifier-error-hover);
+  font-size: var(--font-ui-smaller);
+}
+
+.orimora-notice-secure {
+  border-left-color: var(--color-green);
+  background: var(--background-modifier-success-hover, var(--background-modifier-success));
+}
+
+.orimora-notice-insecure {
+  border-left-color: var(--color-red);
+}
+
+/* Status bar: drift indicator (click pulls) */
+.orimora-drift-status {
+  cursor: pointer;
+}
+
+/* Pull picker: per-collection folder input */
+.orimora-pull-folder-input {
+  width: 180px;
+}
+
+/* Sync log notice */
+.orimora-sync-log {
+  width: 480px;
+  max-width: 90vw;
+  padding: 10px var(--size-4-3);
+}
+
+.orimora-sync-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--size-2-3);
+}
+
+.orimora-sync-log-title {
+  font-weight: var(--font-semibold);
+}
+
+.orimora-sync-log-action {
+  cursor: pointer;
+  font-size: var(--font-ui-smaller);
+  opacity: 0.8;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.orimora-sync-log-compact,
+.orimora-sync-log-lines {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.5;
+}
+
+.orimora-sync-log-compact {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orimora-sync-log-lines {
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.orimora-sync-log-footer {
+  margin-top: var(--size-2-3);
+  text-align: right;
+}
+
+/* Result toast after a push */
+.orimora-toast-success {
+  color: var(--text-success);
+}
+
+.orimora-toast-error {
+  color: var(--text-error);
+}

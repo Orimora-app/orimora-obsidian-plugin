@@ -21,33 +21,18 @@ export class SyncLogNotice {
 
     const el = this.notice.containerEl;
     el.empty();
-    Object.assign(el.style, {
-      width: '480px',
-      maxWidth: '90vw',
-      padding: '10px 12px',
-    });
+    el.addClass('orimora-sync-log');
 
     // --- header row: title + expand/collapse toggle ---
-    const headerRow = el.createEl('div');
-    Object.assign(headerRow.style, {
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: '6px',
+    const headerRow = el.createEl('div', { cls: 'orimora-sync-log-header' });
+
+    headerRow.createEl('span', { text: heading, cls: 'orimora-sync-log-title' });
+
+    this.toggleBtn = headerRow.createEl('a', {
+      text: t('log.collapse'),
+      cls: 'orimora-sync-log-action',
     });
-
-    const title = headerRow.createEl('span', { text: heading });
-    title.style.fontWeight = '600';
-
-    this.toggleBtn = headerRow.createEl('a', { text: t('log.collapse') });
     this.toggleBtn.setAttribute('role', 'button');
-    Object.assign(this.toggleBtn.style, {
-      cursor: 'pointer',
-      fontSize: '11px',
-      opacity: '0.8',
-      textDecoration: 'none',
-      flexShrink: '0',
-    });
     this.toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       e.preventDefault();
@@ -55,44 +40,20 @@ export class SyncLogNotice {
     });
 
     // --- compact view: single latest-line (hidden by default) ---
-    this.compactEl = el.createEl('div');
-    Object.assign(this.compactEl.style, {
-      fontFamily: 'var(--font-monospace)',
-      fontSize: '11.5px',
-      lineHeight: '1.5',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      display: 'none',
-    });
+    this.compactEl = el.createEl('div', { cls: 'orimora-sync-log-compact' });
+    this.compactEl.hide();
 
     // --- expanded log area ---
-    this.logEl = el.createEl('div');
-    Object.assign(this.logEl.style, {
-      fontFamily: 'var(--font-monospace)',
-      fontSize: '11.5px',
-      lineHeight: '1.5',
-      maxHeight: '300px',
-      overflowY: 'auto',
-      whiteSpace: 'pre-wrap',
-      wordBreak: 'break-word',
-    });
+    this.logEl = el.createEl('div', { cls: 'orimora-sync-log-lines' });
 
     // --- footer: dismiss button ---
-    this.footerEl = el.createEl('div');
-    Object.assign(this.footerEl.style, {
-      marginTop: '6px',
-      textAlign: 'right',
-    });
+    this.footerEl = el.createEl('div', { cls: 'orimora-sync-log-footer' });
 
-    const dismissBtn = this.footerEl.createEl('a', { text: t('log.dismiss') });
-    dismissBtn.setAttribute('role', 'button');
-    Object.assign(dismissBtn.style, {
-      cursor: 'pointer',
-      fontSize: '11px',
-      opacity: '0.8',
-      textDecoration: 'none',
+    const dismissBtn = this.footerEl.createEl('a', {
+      text: t('log.dismiss'),
+      cls: 'orimora-sync-log-action',
     });
+    dismissBtn.setAttribute('role', 'button');
     dismissBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       e.preventDefault();
@@ -117,15 +78,13 @@ export class SyncLogNotice {
       this.notice.hide();
     }
     const toast = new Notice(summary, 8000);
-    toast.messageEl.style.color = success
-      ? 'var(--text-success, #2da44e)'
-      : 'var(--text-error, #cf222e)';
+    toast.messageEl.addClass(success ? 'orimora-toast-success' : 'orimora-toast-error');
   }
 
   private setExpanded(expand: boolean): void {
     this.expanded = expand;
-    this.logEl.style.display = expand ? '' : 'none';
-    this.compactEl.style.display = expand ? 'none' : '';
+    this.logEl.toggle(expand);
+    this.compactEl.toggle(!expand);
     this.toggleBtn.textContent = expand ? t('log.collapse') : t('log.expand');
   }
 }
