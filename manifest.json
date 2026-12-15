@@ -3,7 +3,7 @@
   "name": "Orimora",
   "version": "1.9.1",
   "minAppVersion": "1.0.0",
-  "description": "Push Obsidian notes and folders to Orimora (REST /api/v1 + API key kb_…).",
+  "description": "Push notes and folders to an Orimora knowledge base and pull collections back.",
   "author": "Orimora",
   "isDesktopOnly": true
 }
