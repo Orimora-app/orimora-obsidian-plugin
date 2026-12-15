@@ -1,7 +1,7 @@
 {
-  "name": "obsidian-orimora",
+  "name": "orimora-obsidian-plugin",
   "version": "1.9.1",
-  "description": "Obsidian plugin for Orimora (REST /api/v1, Bearer kb_…). Monorepo package.",
+  "description": "Obsidian plugin that pushes notes and folders to an Orimora knowledge base and pulls collections back.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",

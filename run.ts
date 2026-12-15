@@ -32,7 +32,7 @@ const FOLDER_CONFLICT_STRATEGY: 'overwrite' | 'duplicate' =
     : 'overwrite';
 
 async function main(): Promise<void> {
-  console.info('obsidian-orimora CLI');
+  console.info('Orimora CLI');
   console.info(`  URL:    ${ORIMORA_URL}`);
   console.info(`  Folder: ${OBSIDIAN_FOLDER}`);
   console.info('');
