@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] – 2026-12-15
+
+Prepares the plugin for the Obsidian community directory. Two changes break existing installs; see “Upgrading from 1.x” in the README.
+
+### Breaking
+
+- **Plugin id is now `orimora`** (was `obsidian-orimora`). The directory does not accept ids that contain “obsidian”, and an id cannot be changed after publication. Obsidian treats the new id as a different plugin: the plugin folder is `.obsidian/plugins/orimora/`, and settings are not migrated automatically. To keep them, rename `.obsidian/plugins/obsidian-orimora/` to `.obsidian/plugins/orimora/` (or copy its `data.json` into the new folder) while Obsidian is closed, then enable **Orimora** again. Pushed notes stay linked, because the link lives in each note's frontmatter.
+- **Command ids lost their `orimora-` prefix**, since Obsidian already prefixes them with the plugin id: `push-active-file`, `push-folder`, `pull-collection`, `pull-selective`, `pull-with-picker`, `check-sync-state`. Hotkeys bound to the old ids must be assigned again.
+- **Obsidian 1.8.7 or newer is required** (was declared as 1.0.0). The sync log already relied on `Notice.containerEl` / `Notice.messageEl` from 1.8.7, so older versions failed on push.
+
+### Changed
+
+- Styles moved from inline assignments into `styles.css`, built on Obsidian's CSS variables, so themes and snippets can adjust them. Releases now ship `styles.css` next to `main.js` and `manifest.json`.
+- The “Pull from Orimora” section in the settings uses Obsidian's own heading style.
+- The status bar click handler and the drift-check timer are released when the plugin is disabled.
+- The plugin no longer offers an `info` log level; the console shows warnings and errors only, prefixed `[orimora]`.
+- Manifest description rewritten to the directory's rules.
+
+### Added
+
+- Release workflow: pushing a tag equal to the manifest version creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css`.
+- README: “Network use” disclosure and upgrade instructions.
+
 ## [1.9.1] – 2026-11-19
 
 - **Push refusals are explained:** when the server refuses a push because replacing the document would lose content the Markdown form cannot carry, the plugin now shows that reason instead of a generic failure.

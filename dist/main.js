@@ -195,7 +195,7 @@ var OrimoraApiBase = class {
 };
 
 // src/utils/logger.ts
-var PREFIX = "[obsidian-orimora]";
+var PREFIX = "[orimora]";
 function safeStringify(value) {
   if (value instanceof Error) {
     return `${value.name}: ${value.message}${value.stack ? `
@@ -208,13 +208,6 @@ ${value.stack}` : ""}`;
   }
 }
 var logger = {
-  info(message, context) {
-    if (context !== void 0) {
-      console.info(PREFIX, message, safeStringify(context));
-    } else {
-      console.info(PREFIX, message);
-    }
-  },
   warn(message, context) {
     if (context !== void 0) {
       console.warn(PREFIX, message, safeStringify(context));
@@ -1676,67 +1669,28 @@ var SyncLogNotice = class {
     this.notice = new import_obsidian4.Notice("", 0);
     const el = this.notice.containerEl;
     el.empty();
-    Object.assign(el.style, {
-      width: "480px",
-      maxWidth: "90vw",
-      padding: "10px 12px"
+    el.addClass("orimora-sync-log");
+    const headerRow = el.createDiv({ cls: "orimora-sync-log-header" });
+    headerRow.createSpan({ text: heading, cls: "orimora-sync-log-title" });
+    this.toggleBtn = headerRow.createEl("a", {
+      text: t("log.collapse"),
+      cls: "orimora-sync-log-action"
     });
-    const headerRow = el.createEl("div");
-    Object.assign(headerRow.style, {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: "6px"
-    });
-    const title = headerRow.createEl("span", { text: heading });
-    title.style.fontWeight = "600";
-    this.toggleBtn = headerRow.createEl("a", { text: t("log.collapse") });
     this.toggleBtn.setAttribute("role", "button");
-    Object.assign(this.toggleBtn.style, {
-      cursor: "pointer",
-      fontSize: "11px",
-      opacity: "0.8",
-      textDecoration: "none",
-      flexShrink: "0"
-    });
     this.toggleBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       e.preventDefault();
       this.setExpanded(!this.expanded);
     });
-    this.compactEl = el.createEl("div");
-    Object.assign(this.compactEl.style, {
-      fontFamily: "var(--font-monospace)",
-      fontSize: "11.5px",
-      lineHeight: "1.5",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
-      display: "none"
+    this.compactEl = el.createDiv({ cls: "orimora-sync-log-compact" });
+    this.compactEl.hide();
+    this.logEl = el.createDiv({ cls: "orimora-sync-log-lines" });
+    this.footerEl = el.createDiv({ cls: "orimora-sync-log-footer" });
+    const dismissBtn = this.footerEl.createEl("a", {
+      text: t("log.dismiss"),
+      cls: "orimora-sync-log-action"
     });
-    this.logEl = el.createEl("div");
-    Object.assign(this.logEl.style, {
-      fontFamily: "var(--font-monospace)",
-      fontSize: "11.5px",
-      lineHeight: "1.5",
-      maxHeight: "300px",
-      overflowY: "auto",
-      whiteSpace: "pre-wrap",
-      wordBreak: "break-word"
-    });
-    this.footerEl = el.createEl("div");
-    Object.assign(this.footerEl.style, {
-      marginTop: "6px",
-      textAlign: "right"
-    });
-    const dismissBtn = this.footerEl.createEl("a", { text: t("log.dismiss") });
     dismissBtn.setAttribute("role", "button");
-    Object.assign(dismissBtn.style, {
-      cursor: "pointer",
-      fontSize: "11px",
-      opacity: "0.8",
-      textDecoration: "none"
-    });
     dismissBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       e.preventDefault();
@@ -1746,7 +1700,7 @@ var SyncLogNotice = class {
   }
   appendLine(msg) {
     if (this.dismissed) return;
-    const line = this.logEl.createEl("div");
+    const line = this.logEl.createDiv();
     line.textContent = msg;
     this.logEl.scrollTop = this.logEl.scrollHeight;
     this.compactEl.textContent = msg;
@@ -1757,12 +1711,12 @@ var SyncLogNotice = class {
       this.notice.hide();
     }
     const toast = new import_obsidian4.Notice(summary, 8e3);
-    toast.messageEl.style.color = success ? "var(--text-success, #2da44e)" : "var(--text-error, #cf222e)";
+    toast.messageEl.addClass(success ? "orimora-toast-success" : "orimora-toast-error");
   }
   setExpanded(expand) {
     this.expanded = expand;
-    this.logEl.style.display = expand ? "" : "none";
-    this.compactEl.style.display = expand ? "none" : "";
+    this.logEl.toggle(expand);
+    this.compactEl.toggle(!expand);
     this.toggleBtn.textContent = expand ? t("log.collapse") : t("log.expand");
   }
 };
@@ -7032,24 +6986,24 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
     this.pullCollectionDropdown = null;
     const storage = describeApiKeyStorage(getSecretStore(this.app));
     const secure = storage.mode !== "plaintext";
-    const securityNotice = containerEl.createEl("div", { cls: "callout" });
-    securityNotice.style.cssText = secure ? "background:var(--background-modifier-success-hover, var(--background-modifier-success));border-left:3px solid var(--color-green);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;" : "background:var(--background-modifier-error-hover);border-left:3px solid var(--color-orange);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;";
+    const securityNotice = containerEl.createDiv({
+      cls: secure ? ["orimora-notice", "orimora-notice-secure"] : "orimora-notice"
+    });
     securityNotice.createEl("strong", {
       text: secure ? storage.mode === "native" ? t("sec.label.native") : t("sec.label.encrypted") : t("sec.label.notice")
     });
     securityNotice.appendText(t(`sec.msg.${storage.mode}`));
-    const httpWarningEl = containerEl.createEl("div");
-    httpWarningEl.style.cssText = "background:var(--background-modifier-error-hover);border-left:3px solid var(--color-red);padding:8px 12px;margin-bottom:16px;border-radius:4px;font-size:0.85em;display:none;";
+    const httpWarningEl = containerEl.createDiv({
+      cls: ["orimora-notice", "orimora-notice-insecure"]
+    });
     const updateHttpWarning = (url) => {
       const message = httpWarningFor(url);
       if (message) {
         httpWarningEl.empty();
         httpWarningEl.createEl("strong", { text: t("sec.label.insecure") });
         httpWarningEl.appendText(t("warn.http"));
-        httpWarningEl.style.display = "";
-      } else {
-        httpWarningEl.style.display = "none";
       }
+      httpWarningEl.toggle(message !== null);
     };
     updateHttpWarning(this.plugin.settings.orimoraUrl);
     new import_obsidian8.Setting(containerEl).setName(t("settings.url.name")).setDesc(t("settings.url.desc")).addText(
@@ -7117,11 +7071,7 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    containerEl.createEl("h3", { text: t("settings.pullSection.title") });
-    containerEl.createEl("p", {
-      text: t("settings.pullSection.desc"),
-      cls: "setting-item-description"
-    });
+    new import_obsidian8.Setting(containerEl).setName(t("settings.pullSection.title")).setDesc(t("settings.pullSection.desc")).setHeading();
     new import_obsidian8.Setting(containerEl).setName(t("settings.pullFolder.name")).setDesc(t("settings.pullFolder.desc")).addText(
       (text) => text.setPlaceholder("Orimora").setValue(this.plugin.settings.pullFolder).onChange(async (value) => {
         this.plugin.settings.pullFolder = value.trim().replace(/\/$/, "");
@@ -7176,11 +7126,8 @@ var OrimoraSettingTab = class extends import_obsidian8.PluginSettingTab {
     while (selectEl.options.length > 1) selectEl.remove(1);
     for (const col of collections) {
       if (!col.id) continue;
-      const opt = document.createElement("option");
-      opt.value = col.id;
-      opt.text = (_a2 = col.name) != null ? _a2 : col.id;
+      const opt = selectEl.createEl("option", { value: col.id, text: (_a2 = col.name) != null ? _a2 : col.id });
       opt.selected = col.id === selectedId;
-      selectEl.appendChild(opt);
     }
     return true;
   }
@@ -7339,7 +7286,7 @@ var PullPickerModal = class extends import_obsidian10.Modal {
             );
           }
         });
-        text.inputEl.style.width = "180px";
+        text.inputEl.addClass("orimora-pull-folder-input");
       });
     }
     contentEl.createEl("hr");
@@ -7429,7 +7376,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
       void this.refreshCollections();
     }
     this.addCommand({
-      id: "orimora-push-active-file",
+      id: "push-active-file",
       name: t("cmd.pushActiveFile"),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
@@ -7441,7 +7388,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
       }
     });
     this.addCommand({
-      id: "orimora-push-folder",
+      id: "push-folder",
       name: t("cmd.pushFolder"),
       callback: () => {
         const file = this.app.workspace.getActiveFile();
@@ -7453,17 +7400,17 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
       }
     });
     this.addCommand({
-      id: "orimora-pull-collection",
+      id: "pull-collection",
       name: t("cmd.pullZip"),
       callback: () => void this.pullCollection("zip")
     });
     this.addCommand({
-      id: "orimora-pull-selective",
+      id: "pull-selective",
       name: t("cmd.pullSelective"),
       callback: () => void this.pullCollection("selective")
     });
     this.addCommand({
-      id: "orimora-pull-with-picker",
+      id: "pull-with-picker",
       name: t("cmd.pullPicker"),
       callback: () => void this.pullWithPicker()
     });
@@ -7483,11 +7430,12 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
       })
     );
     this.driftStatusEl = this.addStatusBarItem();
-    this.driftStatusEl.style.cursor = "pointer";
-    this.driftStatusEl.addEventListener("click", () => void this.pullCollection("selective"));
+    this.driftStatusEl.addClass("orimora-drift-status");
+    this.registerDomEvent(this.driftStatusEl, "click", () => void this.pullCollection("selective"));
+    this.register(() => this.clearDriftTimer());
     this.setDriftStatus("not-linked");
     this.addCommand({
-      id: "orimora-check-sync-state",
+      id: "check-sync-state",
       name: t("cmd.checkSyncState"),
       callback: () => this.scheduleDriftCheck(0)
     });
@@ -7499,8 +7447,16 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
   }
   /** Debounced trigger for the active-note drift check. */
   scheduleDriftCheck(delayMs = 400) {
-    if (this.driftTimer) clearTimeout(this.driftTimer);
-    this.driftTimer = setTimeout(() => void this.refreshDriftStatus(), delayMs);
+    this.clearDriftTimer();
+    this.driftTimer = window.setTimeout(() => {
+      this.driftTimer = null;
+      void this.refreshDriftStatus();
+    }, delayMs);
+  }
+  clearDriftTimer() {
+    if (this.driftTimer === null) return;
+    window.clearTimeout(this.driftTimer);
+    this.driftTimer = null;
   }
   /** Fetches the active note's remote state and updates the status bar. */
   async refreshDriftStatus() {
@@ -7541,7 +7497,7 @@ var OrimoraPlugin = class extends import_obsidian11.Plugin {
     el.setText(cfg.text);
     el.setAttribute("aria-label", cfg.title);
     el.title = cfg.title;
-    el.style.display = cfg.show ? "" : "none";
+    el.toggle(cfg.show);
   }
   async pushFileWithPicker(file) {
     const collectionId = await this.resolveCollectionId();
