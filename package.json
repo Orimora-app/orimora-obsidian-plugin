@@ -1,6 +1,6 @@
 {
   "name": "orimora-obsidian-plugin",
-  "version": "1.9.1",
+  "version": "2.0.0",
   "description": "Obsidian plugin that pushes notes and folders to an Orimora knowledge base and pulls collections back.",
   "main": "main.js",
   "scripts": {
