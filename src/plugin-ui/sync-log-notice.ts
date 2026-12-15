@@ -24,9 +24,9 @@ export class SyncLogNotice {
     el.addClass('orimora-sync-log');
 
     // --- header row: title + expand/collapse toggle ---
-    const headerRow = el.createEl('div', { cls: 'orimora-sync-log-header' });
+    const headerRow = el.createDiv({ cls: 'orimora-sync-log-header' });
 
-    headerRow.createEl('span', { text: heading, cls: 'orimora-sync-log-title' });
+    headerRow.createSpan({ text: heading, cls: 'orimora-sync-log-title' });
 
     this.toggleBtn = headerRow.createEl('a', {
       text: t('log.collapse'),
@@ -40,14 +40,14 @@ export class SyncLogNotice {
     });
 
     // --- compact view: single latest-line (hidden by default) ---
-    this.compactEl = el.createEl('div', { cls: 'orimora-sync-log-compact' });
+    this.compactEl = el.createDiv({ cls: 'orimora-sync-log-compact' });
     this.compactEl.hide();
 
     // --- expanded log area ---
-    this.logEl = el.createEl('div', { cls: 'orimora-sync-log-lines' });
+    this.logEl = el.createDiv({ cls: 'orimora-sync-log-lines' });
 
     // --- footer: dismiss button ---
-    this.footerEl = el.createEl('div', { cls: 'orimora-sync-log-footer' });
+    this.footerEl = el.createDiv({ cls: 'orimora-sync-log-footer' });
 
     const dismissBtn = this.footerEl.createEl('a', {
       text: t('log.dismiss'),
@@ -65,7 +65,7 @@ export class SyncLogNotice {
   appendLine(msg: string): void {
     if (this.dismissed) return;
 
-    const line = this.logEl.createEl('div');
+    const line = this.logEl.createDiv();
     line.textContent = msg;
     this.logEl.scrollTop = this.logEl.scrollHeight;
 
