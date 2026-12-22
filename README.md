@@ -119,6 +119,14 @@ The command-line runner (`yarn sync`, see [CLI / standalone](#cli--standalone)) 
 - On Obsidian 1.11.4 or newer the API key is kept in Obsidian's secret storage and `data.json` holds only a reference to it. On older versions it is stored in `data.json`, encrypted through the OS keychain (Electron `safeStorage`) when that is available and in plain text otherwise. The settings page states which of the three applies.
 - All ZIP-pull entry paths are validated against path-traversal (`..`), absolute paths and Windows drive letters before files are written.
 
+## Contributing
+
+Contributions are welcome. Please read the
+[contributing guide](https://github.com/Orimora-app/.github/blob/main/CONTRIBUTING.md)
+first: open an issue before larger changes, target the `dev` branch and sign off
+your commits (`git commit -s`). Security issues are reported privately, see the
+[security policy](https://github.com/Orimora-app/.github/blob/main/SECURITY.md).
+
 ## License
 
 [MIT](LICENSE)
