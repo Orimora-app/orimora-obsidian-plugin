@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { logger } from './utils/logger';
 
 export interface OrimoraSettings {
@@ -68,22 +68,21 @@ export function getSecretStore(
  * field when `safeStorage` is available; plain keys from older versions are
  * migrated transparently on load.
  */
-const PersistedSettingsSchema = z
-  .object({
-    orimoraUrl: z.string().default(''),
-    apiKey: z.string().default(''),
-    apiKeyEncrypted: z.string().optional(),
+const PersistedSettingsSchema = z.partial(
+  z.looseObject({
+    orimoraUrl: z._default(z.string(), ''),
+    apiKey: z._default(z.string(), ''),
+    apiKeyEncrypted: z.optional(z.string()),
     /** Native secret-storage handle (preferred over apiKey/apiKeyEncrypted). */
-    apiKeySecretId: z.string().optional(),
-    targetCollectionId: z.string().default(''),
-    targetCollectionName: z.string().default(''),
-    removeToc: z.coerce.boolean().default(false),
-    includeMetadataBlock: z.coerce.boolean().default(true),
-    pullFolder: z.string().default('Orimora'),
-    pullCollectionId: z.string().default(''),
+    apiKeySecretId: z.optional(z.string()),
+    targetCollectionId: z._default(z.string(), ''),
+    targetCollectionName: z._default(z.string(), ''),
+    removeToc: z._default(z.coerce.boolean(), false),
+    includeMetadataBlock: z._default(z.coerce.boolean(), true),
+    pullFolder: z._default(z.string(), 'Orimora'),
+    pullCollectionId: z._default(z.string(), ''),
   })
-  .partial()
-  .passthrough();
+);
 
 type PersistedSettings = z.infer<typeof PersistedSettingsSchema>;
 
