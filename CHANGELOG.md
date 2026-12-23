@@ -19,6 +19,7 @@ Prepares the plugin for the Obsidian community directory. Two changes break exis
 - The status bar click handler and the drift-check timer are released when the plugin is disabled.
 - The plugin no longer offers an `info` log level; the console shows warnings and errors only, prefixed `[orimora]`.
 - Manifest description rewritten to the directory's rules.
+- Settings are validated with zod 4 (`zod/mini`), which closes GHSA-mrhx-c7xc-m3w5 and shrinks `main.js` from 252 kB to 169 kB.
 
 ### Added
 
