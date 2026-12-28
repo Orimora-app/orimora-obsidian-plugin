@@ -6,6 +6,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The Node types describe the runtime the plugin runs on, which is the
+      # Node version inside Obsidian's Electron, not the newest Node release.
+      # A newer major would let code compile against APIs that do not exist
+      # there. Raise the major by hand when minAppVersion moves.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: '/'
     target-branch: 'dev'
