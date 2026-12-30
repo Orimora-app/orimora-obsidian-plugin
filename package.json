@@ -18,7 +18,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^20.19.41",
     "builtin-modules": "^3.3.0",
-    "dotenv": "^17.3.1",
+    "dotenv": "^18.0.10",
     "esbuild": "^0.28.1",
     "jest": "^30.3.0",
     "obsidian": "latest",
